@@ -70,8 +70,8 @@ class Car {
   }
 
   update(dt) {
-    const throttle = (keys.KeyW || keys.ArrowUp) ? 1 : 0;
     const braking  = (keys.KeyS || keys.ArrowDown) ? 1 : 0;
+    const throttle = !braking && (keys.KeyW || keys.ArrowUp) ? 1 : 0;
     const steer    = ((keys.KeyD || keys.ArrowRight) ? 1 : 0)
                    - ((keys.KeyA || keys.ArrowLeft)  ? 1 : 0);
 
