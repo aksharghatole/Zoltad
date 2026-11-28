@@ -120,3 +120,11 @@ test('nitro supply is collectible once and resets on restart',()=>{
  assert.ok(b.run("(()=>{let o;for(let x=-10;x<=10&&!o;x++)for(let y=-10;y<=10&&!o;y++)o=supplyAt(x,y);if(!o)return false;const p=new Car(o.x,o.y);p.nitro=10;updateLiving(p,STEP);const n=p.nitro;updateLiving(p,STEP);return n===45&&p.nitro===45&&living.supplies.has(o.id);})()"));
  b.run('reset()');assert.equal(b.run('living.supplies.size'),0);
 });
+
+test('braking overrides throttle and prevents boost consumption',()=>{
+ const b=boot();
+ const out=b.run("(()=>{function sample(throttle){const p=new Car(0,0);p.vy=-200;keys.KeyW=throttle;keys.KeyS=true;keys.ShiftLeft=true;p.update(STEP);return {speed:p.speed,nitro:p.nitro,boosting:p.boosting};}return {braking:sample(false),both:sample(true)};})()");
+ assert.equal(out.both.speed,out.braking.speed);
+ assert.equal(out.both.nitro,out.braking.nitro);
+ assert.equal(out.both.boosting,false);
+});
