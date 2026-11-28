@@ -4,7 +4,19 @@ A neon top-down pursuit survival game built with Canvas and vanilla JavaScript.
 
 [Play Zoltad](https://aksharghatole.github.io/Zoltad/)
 
-W / Up: accelerate. S / Down: brake or reverse. A/D / Left/Right: steer. Space: handbrake drift. Hold Shift while accelerating for nitro. R: restart after the crash animation. FX button: toggle reduced effects (defaults to system preference).
+## Controls
+
+| Action | Keyboard |
+|---|---|
+| Accelerate | W or ↑ |
+| Brake / reverse | S or ↓ |
+| Steer | A / D or ← / → |
+| Handbrake drift | Space |
+| Nitro | Hold Shift while accelerating |
+| Restart after a crash | R (after the crash animation) |
+| Reduce visual effects | FX button |
+
+The FX setting follows the operating system preference on first load. Arrow keys and Space are captured by the game while the page is active. The game currently uses keyboard controls; touch controls are not listed as supported.
 
 Rain and wet-road lighting are procedural; reduced FX disables moving rain and strong impact effects. Close passes and drifts have visual feedback. The adaptive camera widens at speed and punches in on capture; brief hit-stop and slow-motion debris precede the restart screen. Reduced FX keeps a stable, unzoomed view.
 
