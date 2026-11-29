@@ -141,3 +141,16 @@ body{background:radial-gradient(ellipse at 50% 40%,#18142a,#070810 65%);overflow
 .nitro-block{align-items:flex-end}.nitro-block .bar{width:clamp(48px,12vw,120px)}
 #nitro{color:#b6eaff;font-variant-numeric:tabular-nums}
 @media(max-width:480px){#hud{gap:3px}.hud-block{padding:3px 4px}.bar{width:45px}.nitro-block .bar{width:42px}}
+
+#touch-controls { display:none; }
+@media (pointer: coarse) {
+  #touch-controls { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:10px 4px; user-select:none; touch-action:none; }
+  .touch-dpad { display:grid; grid-template-columns:repeat(3,48px); grid-template-rows:repeat(2,44px); gap:4px; }
+  .touch-dpad button[data-key="KeyW"] { grid-column:2; grid-row:1; }
+  .touch-dpad button[data-key="KeyA"] { grid-column:1; grid-row:2; }
+  .touch-dpad button[data-key="KeyS"] { grid-column:2; grid-row:2; }
+  .touch-dpad button[data-key="KeyD"] { grid-column:3; grid-row:2; }
+  .touch-actions { display:flex; gap:8px; }
+  #touch-controls button { min-width:48px; min-height:44px; border:1px solid #5d8291; border-radius:5px; background:#101727; color:#c9f4ff; font:600 12px ui-monospace,monospace; }
+  #touch-controls button:active { background:#28435a; }
+}

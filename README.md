@@ -16,7 +16,7 @@ A neon top-down pursuit survival game built with Canvas and vanilla JavaScript.
 | Restart after a crash | R (after the crash animation) |
 | Reduce visual effects | FX button |
 
-The FX setting follows the operating system preference on first load. Arrow keys and Space are captured by the game while the page is active. The game currently uses keyboard controls; touch controls are not listed as supported.
+The FX setting follows the operating system preference on first load. Arrow keys and Space are captured by the game while the page is active. Touchscreens have on-screen driving, drift and nitro controls; keyboard controls remain available.
 
 Rain and wet-road lighting are procedural; reduced FX disables moving rain and strong impact effects. Close passes and drifts have visual feedback. The adaptive camera widens at speed and punches in on capture; brief hit-stop and slow-motion debris precede the restart screen. Reduced FX keeps a stable, unzoomed view.
 
