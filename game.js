@@ -24,7 +24,9 @@ const angleDiff = (a, b) => {
 
 /* ---------- input ---------- */
 const keys = {};
-addEventListener('blur',()=>{for(const k of Object.keys(keys))keys[k]=false;});
+function releaseKeys(){for(const k of Object.keys(keys))keys[k]=false;}
+addEventListener('blur',releaseKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeys();});
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'KeyR' && game.state === 'busted' && game.bustedTime >= CRASH_DELAY) reset();
