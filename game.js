@@ -34,6 +34,19 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 
+for (const button of document.querySelectorAll('#touch-controls [data-key]')) {
+  const key = button.dataset.key;
+  const release = () => { keys[key] = false; };
+  button.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    keys[key] = true;
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
+  button.addEventListener('lostpointercapture', release);
+}
+
 /* ---------- camera ---------- */
 const cam = { x: 0, y: 0, shake: 0, zoom: 1 };
 const CRASH_DELAY=.45;
