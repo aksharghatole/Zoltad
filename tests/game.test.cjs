@@ -2,11 +2,15 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 function boot(low=false){
  const gradient={addColorStop(){}};
  const ctx=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(o,k)=>k in o?o[k]:()=>{}});
- const els=new Map(),events={},documentEvents={};
+ const els=new Map(),events={},documentEvents={},touchButtons=new Map();
+ for(const key of ['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft']){
+  const listeners={};
+  touchButtons.set(key,{dataset:{key},listeners,addEventListener:(name,fn)=>listeners[name]=fn,setPointerCapture(){}});
+ }
  function el(id){if(!els.has(id))els.set(id,{style:{},classList:{hidden:true,add(){this.hidden=true},remove(){this.hidden=false}},getContext:()=>ctx,setAttribute(){},addEventListener(){}});return els.get(id);}
- const box=vm.createContext({document:{hidden:false,getElementById:el,createElement:()=>el('scene'),addEventListener:(k,f)=>documentEvents[k]=f},addEventListener:(k,f)=>events[k]=f,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:()=>({matches:low})});
+ const box=vm.createContext({document:{hidden:false,getElementById:el,createElement:()=>el('scene'),querySelectorAll:()=>[...touchButtons.values()],addEventListener:(k,f)=>documentEvents[k]=f},addEventListener:(k,f)=>events[k]=f,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:()=>({matches:low})});
  for(const file of ['visuals.js','city.js','living.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),box);
- return {run:s=>vm.runInContext(s,box),els,events,documentEvents};
+ return {run:s=>vm.runInContext(s,box),els,events,documentEvents,touchButtons};
 }
 test('fixed step consistent at 30 and 120 Hz',()=>{
  function drive(hz){const b=boot();b.run("game.cops=[];game.spawnTimer=999;keys.KeyW=true");for(let n=1;n<=hz;n++)b.run("loop("+n*1000/hz+")");return b.run('game.player.y');}
@@ -147,4 +151,17 @@ test('background tabs do not advance the game simulation',()=>{
  assert.equal(after.x,before.x);
  assert.equal(after.y,before.y);
  assert.equal(after.elapsed,before.elapsed);
+});
+
+test('touch controls press, release and cancel held movement keys',()=>{
+ const b=boot(),up=b.touchButtons.get('KeyW');
+ up.listeners.pointerdown({preventDefault(){},pointerId:1});
+ assert.equal(b.run('keys.KeyW'),true);
+ up.listeners.pointerup();
+ assert.equal(b.run('keys.KeyW'),false);
+ const drift=b.touchButtons.get('Space');
+ drift.listeners.pointerdown({preventDefault(){},pointerId:2});
+ assert.equal(b.run('keys.Space'),true);
+ drift.listeners.pointercancel();
+ assert.equal(b.run('keys.Space'),false);
 });
