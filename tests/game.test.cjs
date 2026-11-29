@@ -4,7 +4,7 @@ function boot(low=false){
  const ctx=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(o,k)=>k in o?o[k]:()=>{}});
  const els=new Map(),events={};
  function el(id){if(!els.has(id))els.set(id,{style:{},classList:{hidden:true,add(){this.hidden=true},remove(){this.hidden=false}},getContext:()=>ctx,setAttribute(){},addEventListener(){}});return els.get(id);}
- const box=vm.createContext({document:{getElementById:el,createElement:()=>el('scene'),addEventListener(){}},addEventListener:(k,f)=>events[k]=f,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:()=>({matches:low})});
+ const box=vm.createContext({document:{hidden:false,getElementById:el,createElement:()=>el('scene'),addEventListener(){}},addEventListener:(k,f)=>events[k]=f,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:()=>({matches:low})});
  for(const file of ['visuals.js','city.js','living.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),box);
  return {run:s=>vm.runInContext(s,box),els,events};
 }
@@ -127,4 +127,16 @@ test('braking overrides throttle and prevents boost consumption',()=>{
  assert.equal(out.both.speed,out.braking.speed);
  assert.equal(out.both.nitro,out.braking.nitro);
  assert.equal(out.both.boosting,false);
+});
+
+
+test('background tabs do not advance the game simulation',()=>{
+ const b=boot();
+ b.run("game.cops=[];game.spawnTimer=999;keys.KeyW=true;document.hidden=true");
+ const before=b.run("({x:game.player.x,y:game.player.y,elapsed:game.elapsed})");
+ b.run("loop(1000)");
+ const after=b.run("({x:game.player.x,y:game.player.y,elapsed:game.elapsed})");
+ assert.equal(after.x,before.x);
+ assert.equal(after.y,before.y);
+ assert.equal(after.elapsed,before.elapsed);
 });
