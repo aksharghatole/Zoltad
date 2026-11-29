@@ -366,6 +366,10 @@ function render() {
 const STEP=1/120;
 let last=performance.now(), accumulator=0;
 function loop(now){
+  if(document.hidden){
+    last=now;accumulator=0;
+    render();requestAnimationFrame(loop);return;
+  }
   const dt=Math.max(0,Math.min((now-last)/1000,.10));last=now;accumulator+=dt;
   while(accumulator+1e-10>=STEP){update(STEP);accumulator=Math.max(0,accumulator-STEP);}
   render();requestAnimationFrame(loop);
