@@ -172,6 +172,11 @@ test('touch action labels explain how drift and nitro controls work',()=>{
  assert.match(html,/data-key="ShiftLeft" aria-label="Hold nitro while accelerating"/);
 });
 
+test('touch controls expose a visible keyboard and switch focus indicator',()=>{
+ const css=fs.readFileSync('style.css','utf8');
+ assert.match(css,/#touch-controls button:focus-visible\s*\{[^}]*outline:\s*2px solid #fff/s);
+});
+
 test('touch restart button waits for the crash animation, then resets the run',()=>{
  const b=boot(),button=b.els.get('restart');
  b.run("game.cops=[new Cop(0,0)];update(STEP)");
