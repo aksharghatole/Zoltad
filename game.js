@@ -47,6 +47,11 @@ for (const button of document.querySelectorAll('#touch-controls [data-key]')) {
   button.addEventListener('lostpointercapture', release);
 }
 
+// The crash overlay is also a restart control for touch users.
+document.getElementById('restart').addEventListener('click', () => {
+  if (game.state === 'busted' && game.bustedTime >= CRASH_DELAY) reset();
+});
+
 /* ---------- camera ---------- */
 const cam = { x: 0, y: 0, shake: 0, zoom: 1 };
 const CRASH_DELAY=.45;
