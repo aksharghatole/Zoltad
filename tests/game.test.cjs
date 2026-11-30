@@ -7,7 +7,7 @@ function boot(low=false){
   const listeners={};
   touchButtons.set(key,{dataset:{key},listeners,addEventListener:(name,fn)=>listeners[name]=fn,setPointerCapture(){}});
  }
- function el(id){if(!els.has(id))els.set(id,{style:{},classList:{hidden:true,add(){this.hidden=true},remove(){this.hidden=false}},getContext:()=>ctx,setAttribute(){},addEventListener(){}});return els.get(id);}
+ function el(id){if(!els.has(id)){const listeners={};els.set(id,{style:{},listeners,classList:{hidden:true,add(){this.hidden=true},remove(){this.hidden=false}},getContext:()=>ctx,setAttribute(){},addEventListener:(name,fn)=>listeners[name]=fn});}return els.get(id);}
  const box=vm.createContext({document:{hidden:false,getElementById:el,createElement:()=>el('scene'),querySelectorAll:()=>[...touchButtons.values()],addEventListener:(k,f)=>documentEvents[k]=f},addEventListener:(k,f)=>events[k]=f,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:()=>({matches:low})});
  for(const file of ['visuals.js','city.js','living.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),box);
  return {run:s=>vm.runInContext(s,box),els,events,documentEvents,touchButtons};
@@ -164,4 +164,16 @@ test('touch controls press, release and cancel held movement keys',()=>{
  assert.equal(b.run('keys.Space'),true);
  drift.listeners.pointercancel();
  assert.equal(b.run('keys.Space'),false);
+});
+
+test('touch restart button waits for the crash animation, then resets the run',()=>{
+ const b=boot(),button=b.els.get('restart');
+ b.run("game.cops=[new Cop(0,0)];update(STEP)");
+ assert.equal(b.run('game.state'),'busted');
+ button.listeners.click();
+ assert.equal(b.run('game.state'),'busted');
+ b.run('for(let n=0;n<60;n++)update(STEP)');
+ button.listeners.click();
+ assert.equal(b.run('game.state'),'playing');
+ assert.equal(b.run('game.bustedTime'),0);
 });
