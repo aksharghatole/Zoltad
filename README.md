@@ -13,7 +13,7 @@ A neon top-down pursuit survival game built with Canvas and vanilla JavaScript.
 | Steer | A / D or ← / → | ◀ / ▶ |
 | Handbrake drift | Space | DRIFT |
 | Nitro | Hold Shift while accelerating | NITRO |
-| Restart after a crash | R (after the crash animation) | — |
+| Restart after a crash | R (after the crash animation) | RUN AGAIN button |
 | Reduce visual effects | FX button | FX button |
 
 The FX setting follows the operating system preference on first load. Arrow keys and Space are captured by the game while the page is active. Touchscreens have on-screen driving, drift and nitro controls; keyboard controls remain available.
