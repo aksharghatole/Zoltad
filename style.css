@@ -111,6 +111,20 @@ body {
      0 0 40px rgba(255, 45, 149, 0.9);
 }
 #busted p { font-size: 13px; letter-spacing: 0.2em; opacity: 0.85; }
+#restart {
+  justify-self: center;
+  min-width: 160px;
+  min-height: 48px;
+  border: 1px solid #7de9ff;
+  border-radius: 4px;
+  background: #101727;
+  color: #d9faff;
+  font: 700 13px ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+}
+#restart:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#restart:active { background: #28435a; }
 
 @keyframes bustedIn {
   0%   { transform: translate(0,0); }
