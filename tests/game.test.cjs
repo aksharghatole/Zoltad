@@ -115,6 +115,13 @@ test('traffic follows continuous lanes and is bounded in local queries',()=>{
  const b=boot();
  assert.ok(b.run("(()=>{const a=trafficIn(0,0,500,300,10),z=trafficIn(0,0,500,300,10.1);let n=0;for(const c of a){const d=z.find(v=>v.id===c.id);if(d){n++;if(Math.abs(d.x-c.x-c.vx*.1)>1e-6||Math.abs(d.y-c.y-c.vy*.1)>1e-6)return false;}}return n>5&&a.length<100;})()"));
 });
+test('intersection signals cycle deterministically with readable amber transitions',()=>{
+ const b=boot();
+ const phases=b.run("(()=>{const at=t=>{const s=trafficSignal(0,0,t);return s.horizontal+'/'+s.vertical};return [at(0),at(7),at(9),at(21),at(22)];})()");
+ assert.deepEqual(Array.from(phases),['green/red','amber/red','red/green','red/amber','green/red']);
+ const districtPhases=b.run("(()=>[trafficSignal(0,0,0),trafficSignal(5,0,0),trafficSignal(10,0,0),trafficSignal(15,0,0)].map(s=>s.horizontal+':'+s.vertical).join(','))()");
+ assert.notEqual(districtPhases.split(',')[0],districtPhases.split(',')[1]);
+});
 test('traffic collisions separate player, reduce relative impact speed and add heat once',()=>{
  const b=boot();
  assert.ok(b.run("(()=>{const p=new Car(0,0),c={x:24,y:0,vx:0,vy:0,angle:0,radius:14};p.vx=280;trafficContact(p,c);const heat=game.heat;if(Math.hypot(p.x-c.x,p.y-c.y)<31||p.speed>=280||heat!==3)return false;p.x=0;p.vx=280;trafficContact(p,c);return game.heat===heat;})()"));

@@ -16,6 +16,28 @@ function districtOf(x,y){return districtAt(Math.floor(x/CITY_TILE),Math.floor(y/
 const living={hit:0,notice:0,message:'',supplies:new Set()};
 function resetLiving(){living.hit=0;living.notice=0;living.message='';living.supplies.clear();}
 const positiveMod=(n,m)=>((n%m)+m)%m;
+function trafficSignal(ix,iy,time){
+  const district=DISTRICTS.indexOf(districtAt(ix,iy));
+  const horizontalGreen=6+district,verticalGreen=12-district,amber=2;
+  const cycle=horizontalGreen+verticalGreen+amber*2;
+  const phase=positiveMod(time+positiveMod(ix*7+iy*11,cycle),cycle);
+  if(phase<horizontalGreen)return {horizontal:'green',vertical:'red'};
+  if(phase<horizontalGreen+amber)return {horizontal:'amber',vertical:'red'};
+  if(phase<horizontalGreen+amber+verticalGreen)return {horizontal:'red',vertical:'green'};
+  return {horizontal:'red',vertical:'amber'};
+}
+function drawSignalHead(g,x,y,state){
+  const colors={red:'#ff596d',amber:'#ffd06a',green:'#63edb2'};
+  const dim={red:'#47222c',amber:'#403821',green:'#1c3d34'};
+  g.fillStyle='#080d15';g.fillRect(x-6,y-10,12,25);
+  for(const [index,name] of ['red','amber','green'].entries()){
+    g.fillStyle=name===state?colors[name]:dim[name];
+    g.fillRect(x-3,y-8+index*7,6,5);
+  }
+  // Shape cues keep the current phase readable without relying on color alone.
+  g.fillStyle='#071018';g.font='bold 5px monospace';g.textAlign='center';
+  g.fillText(state==='red'?'X':state==='amber'?'!':'>',x,y+19);
+}
 function trafficIn(x,y,halfW,halfH,time){
   const cars=[];
   // A fixed spacing per lane keeps trajectories continuous across districts.
@@ -89,7 +111,10 @@ function drawCityLife(g,ox,oy){
       for(let n=76;n<220;n+=42){g.fillRect(x+n,y-1,19,2);g.fillRect(x-1,y+n,2,19);}
       for(let n=-36;n<=36;n+=12){g.fillRect(x+n,y+44,6,12);g.fillRect(x+44,y+n,12,6);}
       g.globalAlpha=1;
-      // Steady street lamps and animated signs, not traffic-control signals.
+      const signal=trafficSignal(ix,iy,game.elapsed);
+      drawSignalHead(g,x+39,y+39,signal.horizontal);
+      drawSignalHead(g,x-39,y-39,signal.vertical);
+      // Steady street lamps and animated signs.
       g.fillStyle='#101821';g.fillRect(x+43,y-49,8,9);
       g.fillStyle=d.accent;g.fillRect(x+45,y-47,4,4);
       const b=blockAt(ix,iy);
