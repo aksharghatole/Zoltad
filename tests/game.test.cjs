@@ -195,3 +195,9 @@ test('touch restart button waits for the crash animation, then resets the run',(
  assert.equal(b.run('game.state'),'playing');
  assert.equal(b.run('game.bustedTime'),0);
 });
+
+test('intersection signal phases remain deterministic across negative world coordinates',()=>{
+ const b=boot();
+ const states=b.run("(()=>{const points=[[-1,-1],[-5,2],[3,-8],[-11,-6]],times=[0,7,9,21,22,47.5];return points.flatMap(([x,y])=>times.map(t=>{const a=trafficSignal(x,y,t),z=trafficSignal(x,y,t);return a.horizontal===z.horizontal&&a.vertical===z.vertical&&['red','amber','green'].includes(a.horizontal)&&['red','amber','green'].includes(a.vertical)&&a.horizontal!==a.vertical;}));})()");
+ assert.ok(Array.from(states).every(Boolean));
+});
