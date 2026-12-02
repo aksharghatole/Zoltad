@@ -209,3 +209,11 @@ test('all four districts keep deterministic complementary signal cycles',()=>{
  const districtSignatures=Array.from(result).slice(0,4).map(item=>item.signature);
  assert.equal(new Set(districtSignatures).size,4);
 });
+
+
+test('district traffic signals switch states at exact phase boundaries',()=>{
+ const b=boot();
+ const results=b.run("(()=>{return [[0,0],[5,0],[10,0],[15,0]].map(([x,y],district)=>{const h=6+district,v=12-district,cycle=22,offset=((x*7+y*11)%cycle+cycle)%cycle,at=p=>trafficSignal(x,y,p-offset+cycle*3);return [at(0),at(h),at(h+2),at(h+2+v),at(cycle)].map(s=>s.horizontal+'/'+s.vertical);});})()");
+ const expected=Array.from({length:4},(_,district)=>['green/red','amber/red','red/green','red/amber','green/red']);
+ assert.deepEqual(Array.from(results).map(row=>Array.from(row)),expected);
+});
