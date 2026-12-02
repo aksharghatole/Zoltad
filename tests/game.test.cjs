@@ -201,3 +201,11 @@ test('intersection signal phases remain deterministic across negative world coor
  const states=b.run("(()=>{const points=[[-1,-1],[-5,2],[3,-8],[-11,-6]],times=[0,7,9,21,22,47.5];return points.flatMap(([x,y])=>times.map(t=>{const a=trafficSignal(x,y,t),z=trafficSignal(x,y,t);return a.horizontal===z.horizontal&&a.vertical===z.vertical&&['red','amber','green'].includes(a.horizontal)&&['red','amber','green'].includes(a.vertical)&&a.horizontal!==a.vertical;}));})()");
  assert.ok(Array.from(states).every(Boolean));
 });
+
+test('all four districts keep deterministic complementary signal cycles',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const points=[[0,0],[5,0],[10,0],[15,0],[-5,-5],[-10,0]],times=Array.from({length:64},(_,i)=>i*.5);return points.map(([x,y])=>{const states=times.map(t=>trafficSignal(x,y,t));return {signature:states.map(s=>s.horizontal+'/'+s.vertical).join(','),valid:states.every(s=>['red','amber','green'].includes(s.horizontal)&&['red','amber','green'].includes(s.vertical)&&(s.horizontal==='red')!==(s.vertical==='red'))};});})()");
+ assert.ok(Array.from(result).every(item=>item.valid));
+ const districtSignatures=Array.from(result).slice(0,4).map(item=>item.signature);
+ assert.equal(new Set(districtSignatures).size,4);
+});
