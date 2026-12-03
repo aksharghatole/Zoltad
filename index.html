@@ -7,9 +7,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="shell"><header class="mast"><div><span class="eyebrow" id="district">NEON CORE // NIGHT SHIFT</span><h1>ZOLTAD<span> / PURSUIT</span></h1></div><button type="button" id="fx" aria-pressed="false">FX: FULL</button></header>
+  <main class="shell"><header class="mast"><div><span class="eyebrow" id="district" aria-live="polite" aria-atomic="true">NEON CORE // NIGHT SHIFT</span><h1>ZOLTAD<span> / PURSUIT</span></h1></div><button type="button" id="fx" aria-pressed="false">FX: FULL</button></header>
   <div id="stage">
-    <canvas id="game"></canvas>
+    <canvas id="game" role="img" aria-label="Top-down neon driving game. Use the driving controls to evade pursuit."></canvas>
+    <p id="game-instructions" class="sr-only">Drive with W, A, S, D or the arrow keys. Hold Space to drift. Hold Shift while accelerating to use nitro. The canvas shows the city and pursuit; speed, heat, nitro and time are available in the status display.</p>
 
     <!-- glitch overlays -->
     <div class="scanlines"></div>
@@ -20,23 +21,23 @@
     <div id="hud">
       <div class="hud-block">
         <span class="label">HEAT</span>
-        <div class="bar"><div id="heatBar"></div></div>
+        <div class="bar" id="heatMeter" role="meter" aria-label="Pursuit heat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="heatBar" aria-hidden="true"></div></div>
       </div>
       <div class="hud-block">
         <span class="label">SPEED</span>
-        <span id="speed">0</span>
+        <output id="speed" aria-label="Speed in world units per second">0</output>
       </div>
       <div class="hud-block">
         <span class="label">SURVIVED</span>
-        <span id="time">0.0</span>
+        <output id="time" aria-label="Time survived in seconds">0.0</output>
       </div>
       <div class="hud-block nitro-block">
-        <span class="label">NITRO <span id="nitro">65%</span></span>
-        <div class="bar"><div id="nitroBar"></div></div>
+        <span class="label">NITRO <output id="nitro" aria-label="Nitro charge">65%</output></span>
+        <div class="bar" id="nitroMeter" role="progressbar" aria-label="Nitro charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65"><div id="nitroBar" aria-hidden="true"></div></div>
       </div>
     </div>
 
-    <div id="busted" class="hidden">
+    <div id="busted" class="hidden" role="alert">
       <h2>BUSTED</h2>
       <p>PRESS <b>R</b> TO RUN AGAIN</p>
       <button id="restart" type="button">RUN AGAIN</button>
