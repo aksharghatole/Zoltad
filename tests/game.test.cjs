@@ -237,3 +237,18 @@ test('HUD exposes meaningful accessible labels and updates its meters',()=>{
  assert.equal(b.els.get('heatMeter').attributes['aria-valuenow'],'25');
  assert.equal(b.els.get('nitroMeter').attributes['aria-valuenow'],'37');
 });
+
+test('running a red light adds one heat penalty per intersection entry',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const p=game.player;p.x=250;p.y=24;p.vx=180;p.vy=0;game.heat=0;const first=applyTrafficSignalPenalty(p,195,24,2),heat=game.heat,second=applyTrafficSignalPenalty(p,195,24,2);return {first,second,heat,message:living.message};})()");
+ assert.equal(result.first,true);
+ assert.equal(result.second,false);
+ assert.equal(result.heat,2);
+ assert.match(result.message,/RED LIGHT/);
+});
+test('green signal crossings do not add heat',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const p=game.player;p.x=250;p.y=24;p.vx=180;p.vy=0;game.heat=0;return {penalty:applyTrafficSignalPenalty(p,195,24,16),heat:game.heat};})()");
+ assert.equal(result.penalty,false);
+ assert.equal(result.heat,0);
+});
