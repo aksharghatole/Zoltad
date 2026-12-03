@@ -22,7 +22,7 @@ Rain and wet-road lighting are procedural; reduced FX disables moving rain and s
 
 Nitro starts at 65%, drains while boosting and slowly recharges. Drifting and close calls recharge it faster. Release Shift after depletion to re-arm. Top boost speed is 600 world units/s; excess speed fades gradually after release.
 
-Speed increases heat and attracts pursuers. Solid neon-roofed buildings now block cars; wide roads and occasional open plazas remain traversable. Wall impacts cause ricochet and sparks without instantly ending the run. Street signs and barricades shatter at driving speed, with spinning fragments and minor speed loss. Police use local obstacle-aware waypoints and slow for turns.
+Speed increases heat and attracts pursuers. Running a red signal also adds a small heat penalty; each intersection only counts once per crossing. Solid neon-roofed buildings now block cars; wide roads and occasional open plazas remain traversable. Wall impacts cause ricochet and sparks without instantly ending the run. Street signs and barricades shatter at driving speed, with spinning fragments and minor speed loss. Police use local obstacle-aware waypoints and slow for turns.
 
 ## Living city
 
