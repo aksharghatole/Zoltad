@@ -86,10 +86,26 @@ function supplyAt(ix,iy){
   if((ix===0&&iy===0)||blockAt(ix,iy)||positiveMod(ix*7+iy*13,3)!==0)return null;
   return {id:ix+':'+iy,x:ix*CITY_TILE+120,y:iy*CITY_TILE+120};
 }
-function updateLiving(p,dt){
+function applyTrafficSignalPenalty(p,fromX,fromY,time){
+  const ix=Math.round(p.x/CITY_TILE),iy=Math.round(p.y/CITY_TILE),x=ix*CITY_TILE,y=iy*CITY_TILE;
+  const inside=Math.abs(p.x-x)<=38&&Math.abs(p.y-y)<=38;
+  if(!inside){p.signalJunction=null;return false;}
+  const id=ix+':'+iy,entered=Math.abs(fromX-x)>38||Math.abs(fromY-y)>38;
+  if(p.signalJunction===id||!entered){p.signalJunction=id;return false;}
+  p.signalJunction=id;
+  if(p.speed<35)return false;
+  const axis=Math.abs(p.vx)>=Math.abs(p.vy)?'horizontal':'vertical';
+  if(trafficSignal(ix,iy,time)[axis]!=='red')return false;
+  game.heat+=2;
+  living.notice=1.4;living.message='RED LIGHT · +2 HEAT';
+  burst(p.x,p.y,'#ff596d',reduced?3:8);
+  return true;
+}
+function updateLiving(p,dt,fromX=p.x,fromY=p.y){
   living.hit=Math.max(0,living.hit-dt);living.notice=Math.max(0,living.notice-dt);
   // A short grace period lets new players get moving; traffic is still visible.
   if(game.elapsed>=3){
+    applyTrafficSignalPenalty(p,fromX,fromY,game.elapsed);
     for(const car of trafficIn(p.x,p.y,55,55,game.elapsed))trafficContact(p,car);
     // Separation from a moving vehicle may put the player against a building.
     collideCity(p,true);
