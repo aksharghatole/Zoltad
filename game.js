@@ -371,11 +371,16 @@ function render() {
   drawLivingNotice(ctx);
 
   /* ---------- HUD ---------- */
-  document.getElementById('heatBar').style.width = clamp(game.heat * 2, 0, 100) + '%';
+  const heatLevel=Math.round(clamp(game.heat*2,0,100));
+  const heatBar=document.getElementById('heatBar');
+  heatBar.style.width=heatLevel+'%';
+  document.getElementById('heatMeter').setAttribute('aria-valuenow',heatLevel);
   document.getElementById('speed').textContent = Math.round(p.speed);
   document.getElementById('time').textContent = game.elapsed.toFixed(1);
-  document.getElementById('nitroBar').style.width = Math.round(p.nitro)+'%';
-  document.getElementById('nitro').textContent = Math.round(p.nitro)+'%';
+  const nitroLevel=Math.round(p.nitro);
+  document.getElementById('nitroBar').style.width=nitroLevel+'%';
+  document.getElementById('nitro').textContent=nitroLevel+'%';
+  document.getElementById('nitroMeter').setAttribute('aria-valuenow',nitroLevel);
   const district=districtOf(p.x,p.y);
   document.getElementById('district').textContent=district.name+' // NIGHT SHIFT';
 }
