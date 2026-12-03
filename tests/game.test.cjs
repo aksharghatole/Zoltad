@@ -252,3 +252,21 @@ test('green signal crossings do not add heat',()=>{
  assert.equal(result.penalty,false);
  assert.equal(result.heat,0);
 });
+
+
+test('approaching a red signal gives one readable warning before the junction',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;const first=updateSignalWarning(p),notice=living.notice,message=living.message;living.notice=0;const second=updateSignalWarning(p);return {first,second,notice,message,repeatNotice:living.notice};})()");
+ assert.equal(result.first,true);
+ assert.equal(result.second,false);
+ assert.equal(result.notice,1.2);
+ assert.equal(result.message,'RED SIGNAL AHEAD');
+ assert.equal(result.repeatNotice,0);
+});
+test('signal warnings ignore off-lane and distant approaches',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const p=game.player;p.x=100;p.y=90;p.vx=100;p.vy=0;game.elapsed=2;const offLane=updateSignalWarning(p);p.x=100;p.y=24;const distant=updateSignalWarning(p);return {offLane,distant,message:living.message};})()");
+ assert.equal(result.offLane,false);
+ assert.equal(result.distant,false);
+ assert.equal(result.message,'');
+});
