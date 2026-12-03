@@ -217,3 +217,9 @@ test('district traffic signals switch states at exact phase boundaries',()=>{
  const expected=Array.from({length:4},(_,district)=>['green/red','amber/red','red/green','red/amber','green/red']);
  assert.deepEqual(Array.from(results).map(row=>Array.from(row)),expected);
 });
+
+test('endless traffic queries stay bounded across distant coordinates and long runs',()=>{
+ const b=boot();
+ const result=b.run("(()=>{let largest=0;for(let n=0;n<500;n++){const x=(n-250)*CITY_TILE*3,y=((n*37)%501-250)*CITY_TILE*2,time=n*13.7,cars=trafficIn(x,y,550,350,time),ids=new Set(cars.map(car=>car.id));largest=Math.max(largest,cars.length);if(cars.length>=100||ids.size!==cars.length||cars.some(car=>!Number.isFinite(car.x)||!Number.isFinite(car.y)))return false;}return largest;})()");
+ assert.ok(Number.isInteger(result)&&result>0&&result<100);
+});
