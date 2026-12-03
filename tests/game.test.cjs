@@ -7,7 +7,7 @@ function boot(low=false){
   const listeners={};
   touchButtons.set(key,{dataset:{key},listeners,addEventListener:(name,fn)=>listeners[name]=fn,setPointerCapture(){}});
  }
- function el(id){if(!els.has(id)){const listeners={};els.set(id,{style:{},listeners,classList:{hidden:true,add(){this.hidden=true},remove(){this.hidden=false}},getContext:()=>ctx,setAttribute(){},addEventListener:(name,fn)=>listeners[name]=fn,attributes:{},setAttribute(name,value){this.attributes[name]=String(value)} });}return els.get(id);}
+ function el(id){if(!els.has(id)){const listeners={};els.set(id,{style:{},listeners,classList:{hidden:true,add(){this.hidden=true},remove(){this.hidden=false}},getContext:()=>ctx,addEventListener:(name,fn)=>listeners[name]=fn,attributes:{},setAttribute(name,value){this.attributes[name]=String(value)} });}return els.get(id);}
  const box=vm.createContext({document:{hidden:false,getElementById:el,createElement:()=>el('scene'),querySelectorAll:()=>[...touchButtons.values()],addEventListener:(k,f)=>documentEvents[k]=f},addEventListener:(k,f)=>events[k]=f,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:()=>({matches:low})});
  for(const file of ['visuals.js','city.js','living.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),box);
  return {run:s=>vm.runInContext(s,box),els,events,documentEvents,touchButtons};
@@ -227,6 +227,7 @@ test('endless traffic queries stay bounded across distant coordinates and long r
 test('HUD exposes meaningful accessible labels and updates its meters',()=>{
  const html=fs.readFileSync('index.html','utf8');
  assert.match(html,/<canvas id="game" role="img"[^>]*aria-label=/);
+ assert.match(html,/aria-describedby="game-instructions"/);
  assert.match(html,/id="game-instructions" class="sr-only"/);
  assert.match(html,/id="heatMeter" role="meter" aria-label="Pursuit heat"/);
  assert.match(html,/id="nitroMeter" role="progressbar" aria-label="Nitro charge"/);
