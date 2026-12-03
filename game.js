@@ -248,11 +248,12 @@ function update(dt) {
   tickEffects(dt);
 
   const p = game.player;
+  const previousX=p.x,previousY=p.y;
   p.update(dt);
   collideCity(p,true);
   collideStreetObjects(p,true);
   game.elapsed += dt;
-  updateLiving(p,dt);
+  updateLiving(p,dt,previousX,previousY);
   recordTrail(p,dt);
   recordBoost(p,dt);
 
