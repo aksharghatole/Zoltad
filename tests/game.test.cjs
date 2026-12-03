@@ -7,7 +7,7 @@ function boot(low=false){
   const listeners={};
   touchButtons.set(key,{dataset:{key},listeners,addEventListener:(name,fn)=>listeners[name]=fn,setPointerCapture(){}});
  }
- function el(id){if(!els.has(id)){const listeners={};els.set(id,{style:{},listeners,classList:{hidden:true,add(){this.hidden=true},remove(){this.hidden=false}},getContext:()=>ctx,setAttribute(){},addEventListener:(name,fn)=>listeners[name]=fn});}return els.get(id);}
+ function el(id){if(!els.has(id)){const listeners={};els.set(id,{style:{},listeners,classList:{hidden:true,add(){this.hidden=true},remove(){this.hidden=false}},getContext:()=>ctx,setAttribute(){},addEventListener:(name,fn)=>listeners[name]=fn,attributes:{},setAttribute(name,value){this.attributes[name]=String(value)} });}return els.get(id);}
  const box=vm.createContext({document:{hidden:false,getElementById:el,createElement:()=>el('scene'),querySelectorAll:()=>[...touchButtons.values()],addEventListener:(k,f)=>documentEvents[k]=f},addEventListener:(k,f)=>events[k]=f,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:()=>({matches:low})});
  for(const file of ['visuals.js','city.js','living.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),box);
  return {run:s=>vm.runInContext(s,box),els,events,documentEvents,touchButtons};
@@ -222,4 +222,17 @@ test('endless traffic queries stay bounded across distant coordinates and long r
  const b=boot();
  const result=b.run("(()=>{let largest=0;for(let n=0;n<500;n++){const x=(n-250)*CITY_TILE*3,y=((n*37)%501-250)*CITY_TILE*2,time=n*13.7,cars=trafficIn(x,y,550,350,time),ids=new Set(cars.map(car=>car.id));largest=Math.max(largest,cars.length);if(cars.length>=100||ids.size!==cars.length||cars.some(car=>!Number.isFinite(car.x)||!Number.isFinite(car.y)))return false;}return largest;})()");
  assert.ok(Number.isInteger(result)&&result>0&&result<100);
+});
+
+test('HUD exposes meaningful accessible labels and updates its meters',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/<canvas id="game" role="img"[^>]*aria-label=/);
+ assert.match(html,/id="game-instructions" class="sr-only"/);
+ assert.match(html,/id="heatMeter" role="meter" aria-label="Pursuit heat"/);
+ assert.match(html,/id="nitroMeter" role="progressbar" aria-label="Nitro charge"/);
+ assert.match(html,/id="busted" class="hidden" role="alert"/);
+ const b=boot();
+ b.run("game.heat=12.5;game.player.nitro=37.4;render()");
+ assert.equal(b.els.get('heatMeter').attributes['aria-valuenow'],'25');
+ assert.equal(b.els.get('nitroMeter').attributes['aria-valuenow'],'37');
 });
