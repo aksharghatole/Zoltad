@@ -20,7 +20,7 @@ The FX setting follows the operating system preference on first load. Arrow keys
 
 Rain and wet-road lighting are procedural; reduced FX disables moving rain and strong impact effects. Close passes and drifts have visual feedback. The adaptive camera widens at speed and punches in on capture; brief hit-stop and slow-motion debris precede the restart screen. Reduced FX keeps a stable, unzoomed view.
 
-Nitro starts at 65%, drains while boosting and slowly recharges. Drifting and close calls recharge it faster. Release Shift after depletion to re-arm. Top boost speed is 600 world units/s; excess speed fades gradually after release.
+Your best survival time is saved in this browser and shown after each run; it stays on this device and does not require an account. Nitro starts at 65%, drains while boosting and slowly recharges. Drifting and close calls recharge it faster. Release Shift after depletion to re-arm. Top boost speed is 600 world units/s; excess speed fades gradually after release.
 
 Speed increases heat and attracts pursuers. Running a red signal also adds a small heat penalty; each intersection only counts once per crossing. Solid neon-roofed buildings now block cars; wide roads and occasional open plazas remain traversable. Wall impacts cause ricochet and sparks without instantly ending the run. Street signs and barricades shatter at driving speed, with spinning fragments and minor speed loss. Police use local obstacle-aware waypoints and slow for turns.
 
