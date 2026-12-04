@@ -8,9 +8,11 @@ function boot(low=false){
   touchButtons.set(key,{dataset:{key},listeners,addEventListener:(name,fn)=>listeners[name]=fn,setPointerCapture(){}});
  }
  function el(id){if(!els.has(id)){const listeners={};els.set(id,{style:{},listeners,classList:{hidden:true,add(){this.hidden=true},remove(){this.hidden=false}},getContext:()=>ctx,addEventListener:(name,fn)=>listeners[name]=fn,attributes:{},setAttribute(name,value){this.attributes[name]=String(value)} });}return els.get(id);}
- const box=vm.createContext({document:{hidden:false,getElementById:el,createElement:()=>el('scene'),querySelectorAll:()=>[...touchButtons.values()],addEventListener:(k,f)=>documentEvents[k]=f},addEventListener:(k,f)=>events[k]=f,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:()=>({matches:low})});
+ const storage=new Map();
+ const localStorage={getItem:key=>storage.has(key)?storage.get(key):null,setItem:(key,value)=>storage.set(key,String(value))};
+ const box=vm.createContext({document:{hidden:false,getElementById:el,createElement:()=>el('scene'),querySelectorAll:()=>[...touchButtons.values()],addEventListener:(k,f)=>documentEvents[k]=f},addEventListener:(k,f)=>events[k]=f,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:()=>({matches:low}),localStorage});
  for(const file of ['visuals.js','city.js','living.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),box);
- return {run:s=>vm.runInContext(s,box),els,events,documentEvents,touchButtons};
+ return {run:s=>vm.runInContext(s,box),els,events,documentEvents,touchButtons,storage};
 }
 test('fixed step consistent at 30 and 120 Hz',()=>{
  function drive(hz){const b=boot();b.run("game.cops=[];game.spawnTimer=999;keys.KeyW=true");for(let n=1;n<=hz;n++)b.run("loop("+n*1000/hz+")");return b.run('game.player.y');}
@@ -269,4 +271,18 @@ test('signal warnings ignore off-lane and distant approaches',()=>{
  assert.equal(result.offLane,false);
  assert.equal(result.distant,false);
  assert.equal(result.message,'');
+});
+
+
+test('personal best survival time persists and is only replaced by a longer run',()=>{
+ const b=boot();
+ b.run('game.elapsed=12.34;recordBestTime()');
+ assert.equal(b.run('game.bestTime'),12.3);
+ assert.equal(b.storage.get('zoltad.best-survival-time'),'12.3');
+ b.run('game.elapsed=8;recordBestTime();reset()');
+ assert.equal(b.run('game.bestTime'),12.3);
+ b.run('game.elapsed=20.05;recordBestTime();render()');
+ assert.equal(b.storage.get('zoltad.best-survival-time'),'20.1');
+ assert.equal(b.els.get('best-time').textContent,'20.1');
+ assert.equal(b.els.get('run-time').textContent,'20.1');
 });
