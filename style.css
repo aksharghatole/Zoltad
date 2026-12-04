@@ -171,3 +171,6 @@ body{background:radial-gradient(ellipse at 50% 40%,#18142a,#070810 65%);overflow
   #touch-controls button:active { background:#28435a; }
   #touch-controls button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 }
+
+.run-result{font-size:12px;letter-spacing:.12em;color:#c9f4ff;font-variant-numeric:tabular-nums}
+.run-result output{color:#ffb4dc}
