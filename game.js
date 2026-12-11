@@ -196,11 +196,33 @@ class Cop {
 /* =========================================================
    GAME STATE
    ========================================================= */
+const BEST_TIME_KEY = 'zoltad.best-survival-time';
+function readBestTime() {
+  try {
+    const seconds = Number(globalThis.localStorage?.getItem(BEST_TIME_KEY));
+    return Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
+  } catch {
+    return 0;
+  }
+}
+function recordBestTime() {
+  const seconds = Math.round(game.elapsed * 10) / 10;
+  if (!Number.isFinite(seconds) || seconds <= game.bestTime) return false;
+  game.bestTime = seconds;
+  try {
+    globalThis.localStorage?.setItem(BEST_TIME_KEY, String(seconds));
+  } catch {
+    // Keep the in-memory record for this page even when storage is unavailable.
+  }
+  return true;
+}
+
 const game = {
   player: null,
   cops: [],
   heat: 0,
   elapsed: 0,
+  bestTime: readBestTime(),
   state: 'playing',
   spawnTimer: 0,
   bustedTime: 0,
@@ -299,6 +321,7 @@ function update(dt) {
     if (Math.hypot(dx, dy) < c.radius + p.radius) {
       game.state = 'busted';
       game.bustedTime = 0;
+      recordBestTime();
       crashEffect(p);
       break;
     } else if(Math.hypot(dx,dy)<65 && p.speed>180 && effects.cooldown===0){
@@ -378,6 +401,8 @@ function render() {
   document.getElementById('heatMeter').setAttribute('aria-valuenow',heatLevel);
   document.getElementById('speed').textContent = Math.round(p.speed);
   document.getElementById('time').textContent = game.elapsed.toFixed(1);
+  document.getElementById('run-time').textContent = game.elapsed.toFixed(1);
+  document.getElementById('best-time').textContent = game.bestTime.toFixed(1);
   const nitroLevel=Math.round(p.nitro);
   document.getElementById('nitroBar').style.width=nitroLevel+'%';
   document.getElementById('nitro').textContent=nitroLevel+'%';
