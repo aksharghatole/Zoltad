@@ -24,22 +24,32 @@ const angleDiff = (a, b) => {
 
 /* ---------- input ---------- */
 const keys = {};
-function releaseKeys(){for(const k of Object.keys(keys))keys[k]=false;}
+const keyboardHeld = new Set();
+const touchHeld = new Map();
+function syncKey(key){keys[key]=keyboardHeld.has(key)||!!touchHeld.get(key)?.size;}
+function releaseKeys(){keyboardHeld.clear();touchHeld.clear();for(const k of Object.keys(keys))keys[k]=false;}
 addEventListener('blur',releaseKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeys();});
 addEventListener('keydown', e => {
-  keys[e.code] = true;
+  keyboardHeld.add(e.code); syncKey(e.code);
   if (e.code === 'KeyR' && game.state === 'busted' && game.bustedTime >= CRASH_DELAY) reset();
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
 });
-addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('keyup', e => { keyboardHeld.delete(e.code); syncKey(e.code); });
 
 for (const button of document.querySelectorAll('#touch-controls [data-key]')) {
   const key = button.dataset.key;
-  const release = () => { keys[key] = false; };
+  const release = event => {
+    const held=touchHeld.get(key);
+    if(event?.pointerId===undefined)held?.clear();
+    else held?.delete(event.pointerId);
+    syncKey(key);
+  };
   button.addEventListener('pointerdown', event => {
     event.preventDefault();
-    keys[key] = true;
+    if(!touchHeld.has(key))touchHeld.set(key,new Set());
+    touchHeld.get(key).add(event.pointerId);
+    syncKey(key);
     button.setPointerCapture(event.pointerId);
   });
   button.addEventListener('pointerup', release);
@@ -425,6 +435,6 @@ function loop(now){
   while(accumulator+1e-10>=STEP){update(STEP);accumulator=Math.max(0,accumulator-STEP);}
   render();requestAnimationFrame(loop);
 }
-document.addEventListener('visibilitychange',()=>{last=performance.now();accumulator=0;for(const k of Object.keys(keys))keys[k]=false;});
+document.addEventListener('visibilitychange',()=>{last=performance.now();accumulator=0;releaseKeys();});
 reset();
 requestAnimationFrame(loop);
