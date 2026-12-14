@@ -286,3 +286,29 @@ test('personal best survival time persists and is only replaced by a longer run'
  assert.equal(b.els.get('best-time').textContent,'20.1');
  assert.equal(b.els.get('run-time').textContent,'20.1');
 });
+
+test('keyboard and touch releases do not cancel each other',()=>{
+ const b=boot(),up=b.touchButtons.get('KeyW');
+ b.events.keydown({code:'KeyW'});
+ up.listeners.pointerdown({preventDefault(){},pointerId:1});
+ up.listeners.pointerup({pointerId:1});
+ assert.equal(b.run('keys.KeyW'),true);
+ up.listeners.pointerdown({preventDefault(){},pointerId:2});
+ b.events.keyup({code:'KeyW'});
+ assert.equal(b.run('keys.KeyW'),true);
+ up.listeners.pointercancel({pointerId:2});
+ assert.equal(b.run('keys.KeyW'),false);
+});
+test('multiple fingers on one control and focus loss release correctly',()=>{
+ const b=boot(),up=b.touchButtons.get('KeyW');
+ for(const pointerId of [1,2])up.listeners.pointerdown({preventDefault(){},pointerId});
+ up.listeners.lostpointercapture({pointerId:1});
+ assert.equal(b.run('keys.KeyW'),true);
+ b.events.blur();
+ assert.equal(b.run('keys.KeyW'),false);
+ up.listeners.pointerdown({preventDefault(){},pointerId:3});
+ up.listeners.pointerup({pointerId:2});
+ assert.equal(b.run('keys.KeyW'),true);
+ up.listeners.pointerup({pointerId:3});
+ assert.equal(b.run('keys.KeyW'),false);
+});
