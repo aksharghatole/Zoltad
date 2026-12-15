@@ -102,20 +102,21 @@ function applyTrafficSignalPenalty(p,fromX,fromY,time){
   return true;
 }
 function updateSignalWarning(p){
+  const clearWarning=()=>{living.signalWarning=null;return false;};
   const horizontal=Math.abs(p.vx)>=Math.abs(p.vy);
   const speed=horizontal?Math.abs(p.vx):Math.abs(p.vy);
-  if(speed<35)return false;
+  if(speed<35)return clearWarning();
   const direction=Math.sign(horizontal?p.vx:p.vy);
   const position=horizontal?p.x:p.y;
   const lane=horizontal?p.y:p.x;
   const laneIndex=Math.round(lane/CITY_TILE);
-  if(Math.abs(lane-laneIndex*CITY_TILE)>38)return false;
+  if(Math.abs(lane-laneIndex*CITY_TILE)>38)return clearWarning();
   const index=direction>0?Math.floor(position/CITY_TILE)+1:Math.ceil(position/CITY_TILE)-1;
   const distance=(index*CITY_TILE-position)*direction;
-  if(distance<=38||distance>75)return false;
+  if(distance<=38||distance>75)return clearWarning();
   const ix=horizontal?index:laneIndex,iy=horizontal?laneIndex:index;
   const axis=horizontal?'horizontal':'vertical';
-  if(trafficSignal(ix,iy,game.elapsed)[axis]!=='red')return false;
+  if(trafficSignal(ix,iy,game.elapsed)[axis]!=='red')return clearWarning();
   const id=ix+':'+iy;
   if(living.signalWarning===id)return false;
   living.signalWarning=id;
