@@ -330,3 +330,14 @@ test('fast approaches receive earlier red signal warnings',()=>{
  assert.equal(result.slow,false);
  assert.equal(result.fast,true);
 });
+
+
+test('amber approach warns once and red transition refreshes warning',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=21;const amber=updateSignalWarning(p),message=living.message,repeat=updateSignalWarning(p);game.elapsed=2;const red=updateSignalWarning(p);return {amber,message,repeat,red,redMessage:living.message};})()");
+ assert.equal(result.amber,true);
+ assert.match(result.message,/AMBER/);
+ assert.equal(result.repeat,false);
+ assert.equal(result.red,true);
+ assert.equal(result.redMessage,'RED SIGNAL AHEAD');
+});
