@@ -102,7 +102,11 @@ function applyTrafficSignalPenalty(p,fromX,fromY,time){
   return true;
 }
 function updateSignalWarning(p){
-  const clearWarning=()=>{living.signalWarning=null;return false;};
+  const clearWarning=()=>{
+    living.signalWarning=null;
+    if(living.message==='RED SIGNAL AHEAD'||living.message==='AMBER SIGNAL · SLOW DOWN')living.notice=0;
+    return false;
+  };
   const horizontal=Math.abs(p.vx)>=Math.abs(p.vy);
   const speed=horizontal?Math.abs(p.vx):Math.abs(p.vy);
   if(speed<35)return clearWarning();
