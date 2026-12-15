@@ -118,12 +118,13 @@ function updateSignalWarning(p){
   if(distance<=38||distance>warningRange)return clearWarning();
   const ix=horizontal?index:laneIndex,iy=horizontal?laneIndex:index;
   const axis=horizontal?'horizontal':'vertical';
-  if(trafficSignal(ix,iy,game.elapsed)[axis]!=='red')return clearWarning();
-  const id=ix+':'+iy+':'+axis+':'+direction;
+  const phase=trafficSignal(ix,iy,game.elapsed)[axis];
+  if(phase==='green')return clearWarning();
+  const id=ix+':'+iy+':'+axis+':'+direction+':'+phase;
   if(living.signalWarning===id)return false;
   living.signalWarning=id;
   living.notice=1.2;
-  living.message='RED SIGNAL AHEAD';
+  living.message=phase==='red'?'RED SIGNAL AHEAD':'AMBER SIGNAL · SLOW DOWN';
   return true;
 }
 function updateLiving(p,dt,fromX=p.x,fromY=p.y){
