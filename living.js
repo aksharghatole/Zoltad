@@ -117,7 +117,7 @@ function updateSignalWarning(p){
   const ix=horizontal?index:laneIndex,iy=horizontal?laneIndex:index;
   const axis=horizontal?'horizontal':'vertical';
   if(trafficSignal(ix,iy,game.elapsed)[axis]!=='red')return clearWarning();
-  const id=ix+':'+iy;
+  const id=ix+':'+iy+':'+axis+':'+direction;
   if(living.signalWarning===id)return false;
   living.signalWarning=id;
   living.notice=1.2;
