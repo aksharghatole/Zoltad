@@ -322,3 +322,11 @@ test('red signal warning returns after leaving and approaching the same junction
  assert.equal(result.revisit,true);
  assert.equal(result.opposite,true);
 });
+
+
+test('fast approaches receive earlier red signal warnings',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const p=game.player;p.x=130;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;const slow=updateSignalWarning(p);p.vx=300;const fast=updateSignalWarning(p);return {slow,fast};})()");
+ assert.equal(result.slow,false);
+ assert.equal(result.fast,true);
+});
