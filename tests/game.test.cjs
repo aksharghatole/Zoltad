@@ -341,3 +341,11 @@ test('amber approach warns once and red transition refreshes warning',()=>{
  assert.equal(result.red,true);
  assert.equal(result.redMessage,'RED SIGNAL AHEAD');
 });
+
+
+test('green signal clears stale warning but preserves unrelated notices',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;updateSignalWarning(p);game.elapsed=16;updateSignalWarning(p);const cleared=living.notice;living.message='TRAFFIC IMPACT';living.notice=1;updateSignalWarning(p);return {cleared,impact:living.notice};})()");
+ assert.equal(result.cleared,0);
+ assert.equal(result.impact,1);
+});
