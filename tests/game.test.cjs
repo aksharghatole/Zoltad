@@ -312,3 +312,13 @@ test('multiple fingers on one control and focus loss release correctly',()=>{
  up.listeners.pointerup({pointerId:3});
  assert.equal(b.run('keys.KeyW'),false);
 });
+
+
+test('red signal warning returns after leaving and approaching the same junction',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;const first=updateSignalWarning(p);p.x=100;const distant=updateSignalWarning(p);p.x=175;const revisit=updateSignalWarning(p);p.x=305;p.vx=-100;const opposite=updateSignalWarning(p);return {first,distant,revisit,opposite};})()");
+ assert.equal(result.first,true);
+ assert.equal(result.distant,false);
+ assert.equal(result.revisit,true);
+ assert.equal(result.opposite,true);
+});
