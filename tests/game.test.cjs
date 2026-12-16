@@ -349,3 +349,17 @@ test('green signal clears stale warning but preserves unrelated notices',()=>{
  assert.equal(result.cleared,0);
  assert.equal(result.impact,1);
 });
+
+
+test('overlapping traffic windows agree on vehicle identity and position across district boundaries',()=>{
+ const b=boot();
+ assert.ok(b.run(`(()=>{let shared=0;
+ for(const ix of [-8,-3,2,7])for(const time of [0,21.99,22,3600]){
+   const x=ix*CITY_TILE,y=-3*CITY_TILE;
+   const a=trafficIn(x-40,y,400,300,time),z=trafficIn(x+40,y,400,300,time);
+   const byId=new Map(z.map(c=>[c.id,c]));
+   for(const c of a){const d=byId.get(c.id);if(!d)continue;shared++;
+     if(c.x!==d.x||c.y!==d.y||c.vx!==d.vx||c.vy!==d.vy||c.radius!==d.radius||c.kind!==d.kind)return false;
+   }
+ }return shared>100;})()`));
+});
