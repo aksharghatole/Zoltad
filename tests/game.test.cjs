@@ -368,3 +368,24 @@ test('sustained signal warning does not overwrite a traffic impact notice',()=>{
  assert.equal(result.message,'RED SIGNAL AHEAD');
  assert.equal(result.notice,1.2);
 });
+
+test('red light penalties reset after exiting a junction in every travel direction',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{const p=game.player;const results=[];
+ for(const axis of ['horizontal','vertical'])for(const dir of [-1,1]){
+   const ix=-2,iy=-3,x=ix*CITY_TILE,y=iy*CITY_TILE;
+   const time=Array.from({length:22},(_,i)=>i).find(t=>trafficSignal(ix,iy,t)[axis]==='red');
+   const horizontal=axis==='horizontal';
+   p.vx=horizontal?dir*180:0;p.vy=horizontal?0:dir*180;
+   const fromX=x-(horizontal?dir*60:0),fromY=y-(horizontal?0:dir*60);
+   p.x=fromX;p.y=fromY;applyTrafficSignalPenalty(p,fromX,fromY,time);
+   game.heat=0;p.x=x;p.y=y;
+   const first=applyTrafficSignalPenalty(p,fromX,fromY,time);
+   const duplicate=applyTrafficSignalPenalty(p,x,y,time);
+   p.x=fromX;p.y=fromY;applyTrafficSignalPenalty(p,x,y,time);
+   p.x=x;p.y=y;
+   const revisit=applyTrafficSignalPenalty(p,fromX,fromY,time);
+   results.push(first&&!duplicate&&revisit&&game.heat===4);
+ }return results;})()`);
+ assert.deepEqual(Array.from(result),[true,true,true,true]);
+});
