@@ -125,7 +125,11 @@ function updateSignalWarning(p){
   const phase=trafficSignal(ix,iy,game.elapsed)[axis];
   if(phase==='green')return clearWarning();
   const id=ix+':'+iy+':'+axis+':'+direction+':'+phase;
-  if(living.signalWarning===id)return false;
+  if(living.signalWarning===id){
+    // Keep an active approach warning readable, without replacing other notices.
+    if(living.message==='RED SIGNAL AHEAD'||living.message==='AMBER SIGNAL · SLOW DOWN')living.notice=Math.max(living.notice,1.2);
+    return false;
+  }
   living.signalWarning=id;
   living.notice=1.2;
   living.message=phase==='red'?'RED SIGNAL AHEAD':'AMBER SIGNAL · SLOW DOWN';
