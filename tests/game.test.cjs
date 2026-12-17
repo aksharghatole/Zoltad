@@ -263,7 +263,7 @@ test('approaching a red signal gives one readable warning before the junction',(
  assert.equal(result.second,false);
  assert.equal(result.notice,1.2);
  assert.equal(result.message,'RED SIGNAL AHEAD');
- assert.equal(result.repeatNotice,0);
+ assert.equal(result.repeatNotice,1.2);
 });
 test('signal warnings ignore off-lane and distant approaches',()=>{
  const b=boot();
@@ -350,4 +350,13 @@ test('green signal clears stale warning but preserves unrelated notices',()=>{
  assert.equal(result.clearedMessage,'');
  assert.equal(result.impact,1);
  assert.equal(result.impactMessage,'TRAFFIC IMPACT');
+});
+
+
+test('sustained signal warning does not overwrite a traffic impact notice',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;updateSignalWarning(p);living.message='TRAFFIC IMPACT';living.notice=.5;const repeat=updateSignalWarning(p);return {repeat,message:living.message,notice:living.notice};})()");
+ assert.equal(result.repeat,false);
+ assert.equal(result.message,'TRAFFIC IMPACT');
+ assert.equal(result.notice,.5);
 });
