@@ -134,8 +134,10 @@ function updateSignalWarning(p){
     return false;
   }
   living.signalWarning=id;
-  living.notice=1.2;
-  living.message=phase==='red'?'RED SIGNAL AHEAD':'AMBER SIGNAL · SLOW DOWN';
+  if(living.notice<=0||living.message==='RED SIGNAL AHEAD'||living.message==='AMBER SIGNAL · SLOW DOWN'){
+    living.notice=1.2;
+    living.message=phase==='red'?'RED SIGNAL AHEAD':'AMBER SIGNAL · SLOW DOWN';
+  }
   return true;
 }
 function updateLiving(p,dt,fromX=p.x,fromY=p.y){
