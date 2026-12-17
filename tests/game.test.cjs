@@ -360,3 +360,11 @@ test('sustained signal warning does not overwrite a traffic impact notice',()=>{
  assert.equal(result.message,'TRAFFIC IMPACT');
  assert.equal(result.notice,.5);
 });
+
+ test('signal warning resumes after traffic impact notice expires',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;updateSignalWarning(p);living.message='TRAFFIC IMPACT';living.notice=0;const repeat=updateSignalWarning(p);return {repeat,message:living.message,notice:living.notice};})()");
+ assert.equal(result.repeat,false);
+ assert.equal(result.message,'RED SIGNAL AHEAD');
+ assert.equal(result.notice,1.2);
+});
