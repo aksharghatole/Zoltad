@@ -378,3 +378,33 @@ test('new signal approaches preserve active impact notices and resume afterward'
  assert.equal(result.repeat,false);
  assert.equal(result.resumed,'RED SIGNAL AHEAD');
 });
+
+
+test('civilian lane spacing prevents same-lane overlaps across districts and long elapsed times',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{
+  let pairs=0;
+  for(const time of [0,21.999,22,3600,86400]){
+   for(const center of [-12,-5,0,5,12]){
+    const lanes=new Map();
+    for(const car of trafficIn(center*CITY_TILE,center*CITY_TILE,900,900,time)){
+     const lane=car.id.split(':').slice(0,2).join(':');
+     if(!lanes.has(lane))lanes.set(lane,[]);
+     lanes.get(lane).push(car);
+    }
+    for(const cars of lanes.values()){
+     const vertical=cars[0].id.startsWith('v');
+     const along=c=>vertical?c.y:c.x;
+     cars.sort((a,b)=>along(a)-along(b));
+     for(let i=1;i<cars.length;i++){
+      const a=cars[i-1],z=cars[i];
+      if(along(z)-along(a)<a.radius+z.radius)return -1;
+      pairs++;
+     }
+    }
+   }
+  }
+  return pairs;
+ })()`);
+ assert.ok(result>100,'expected many non-overlapping same-lane vehicle pairs');
+});
