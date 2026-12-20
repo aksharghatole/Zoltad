@@ -443,3 +443,16 @@ test('red light penalties reset after exiting a junction in every travel directi
  }return results;})()`);
  assert.deepEqual(Array.from(result),[true,true,true,true]);
 });
+
+test('junction penalty uses entry edge even when steering changes velocity axis',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{const p=game.player;
+ p.x=0;p.y=24;p.vx=10;p.vy=180;game.heat=0;
+ const green=applyTrafficSignalPenalty(p,-60,24,0);
+ p.signalJunction=null;
+ const red=applyTrafficSignalPenalty(p,-60,24,9);
+ p.signalJunction=null;p.x=24;p.y=0;p.vx=180;p.vy=10;
+ const verticalRed=applyTrafficSignalPenalty(p,24,-60,0);
+ return [green,red,verticalRed,game.heat];})()`);
+ assert.deepEqual(Array.from(result),[false,true,true,4]);
+});
