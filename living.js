@@ -94,7 +94,11 @@ function applyTrafficSignalPenalty(p,fromX,fromY,time){
   if(p.signalJunction===id||!entered){p.signalJunction=id;return false;}
   p.signalJunction=id;
   if(p.speed<35)return false;
-  const axis=Math.abs(p.vx)>=Math.abs(p.vy)?'horizontal':'vertical';
+  // Use the actual entry edge rather than velocity after steering or collision.
+  const dx=p.x-fromX,dy=p.y-fromY;
+  const tx=Math.abs(fromX-x)>38&&dx!==0?(x+Math.sign(fromX-x)*38-fromX)/dx:-Infinity;
+  const ty=Math.abs(fromY-y)>38&&dy!==0?(y+Math.sign(fromY-y)*38-fromY)/dy:-Infinity;
+  const axis=tx===ty?(Math.abs(dx)>=Math.abs(dy)?'horizontal':'vertical'):tx>ty?'horizontal':'vertical';
   if(trafficSignal(ix,iy,time)[axis]!=='red')return false;
   game.heat+=2;
   living.notice=1.4;living.message='RED LIGHT · +2 HEAT';
