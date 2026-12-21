@@ -128,7 +128,7 @@ test('signal countdowns match phase boundaries across negative and positive junc
  const b=boot();
  const result=b.run("(()=>{const samples=[];for(const [x,y] of [[0,0],[-5,2],[10,-10],[15,15]]){const a=trafficSignal(x,y,0),same=trafficSignal(x,y,22);if(a.cycle!==22||same.horizontal!==a.horizontal||same.vertical!==a.vertical)return false;for(const axis of ['horizontal','vertical'])if(!(a[axis+'Remaining']>0&&a[axis+'Remaining']<=22))return false;samples.push(a.horizontalRemaining+a.verticalRemaining);}return samples.every(Number.isFinite);})()");
  assert.equal(result,true);
- const boundaries=b.run("(()=>{const s=[6.99,7,8.99,9,20.99,21,21.99,22].map(t=>trafficSignal(0,0,t));return s.every(v=>v.horizontalRemaining>=0&&v.verticalRemaining>=0)&&s[0].horizontalRemaining<.02&&s[1].horizontal==='amber'&&s[2].horizontalRemaining<.02&&s[3].vertical==='green'&&s[6].vertical==='amber';})()");
+ const boundaries=b.run("(()=>{const s=[6.99,7,8.99,9,20.99,21,21.99,22].map(t=>trafficSignal(0,0,t));return s.every(v=>v.horizontalRemaining>=0&&v.verticalRemaining>=0)&&s[0].horizontalRemaining<.02&&s[1].horizontal==='amber'&&s[2].verticalRemaining<.02&&s[2].horizontal==='red'&&s[3].vertical==='green'&&s[6].vertical==='amber'&&s[6].verticalRemaining<.02;})()");
  assert.equal(boundaries,true);
 });
 test('traffic collisions separate player, reduce relative impact speed and add heat once',()=>{
