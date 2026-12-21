@@ -505,3 +505,13 @@ test('district challenge progress uses existing driving actions and remains opti
  assert.equal(b.run('districtChallenge.complete'),true);
  assert.equal(b.run("game.state"),'playing');
 });
+
+test('glass heights survival challenge completes safely in reduced-effects mode',()=>{
+ const b=boot(true);
+ b.run("game.player.x=15*CITY_TILE;for(let n=0;n<1440;n++)updateDistrictChallenge(game.player,STEP);drawDistrictChallenge({save(){},restore(){},fillText(){},fillRect(){}})");
+ assert.equal(b.run("districtChallenge.district"),'GLASS HEIGHTS');
+ assert.equal(b.run("districtChallenge.complete"),true);
+ assert.equal(b.run("districtChallenge.progress"),12);
+ assert.equal(b.run("game.player.nitro"),85);
+ assert.equal(b.run("reduced"),true);
+});
