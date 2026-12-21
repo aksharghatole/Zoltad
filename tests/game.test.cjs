@@ -501,7 +501,7 @@ test('district challenge progress uses existing driving actions and remains opti
  const b=boot();
  b.run("game.player.x=5*CITY_TILE;game.player.boosting=true;for(let n=0;n<240;n++)updateDistrictChallenge(game.player,STEP)");
  assert.equal(b.run('districtChallenge.complete'),true);
- b.run("game.player.x=10*CITY_TILE;game.player.speed=300;game.player.boosting=false;for(let n=0;n<360;n++)updateDistrictChallenge(game.player,STEP)");
+ b.run("game.player.x=10*CITY_TILE;game.player.vx=300;game.player.vy=0;game.player.boosting=false;for(let n=0;n<360;n++)updateDistrictChallenge(game.player,STEP)");
  assert.equal(b.run('districtChallenge.complete'),true);
  assert.equal(b.run("game.state"),'playing');
 });
