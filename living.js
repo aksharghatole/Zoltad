@@ -137,7 +137,7 @@ function updateSignalWarning(p){
   const index=direction>0?Math.floor(position/CITY_TILE)+1:Math.ceil(position/CITY_TILE)-1;
   const distance=(index*CITY_TILE-position)*direction;
   // Faster approaches need more reaction time, without warning across multiple junctions.
-  const warningRange=Math.min(180,Math.max(75,38+speed*.35));
+  const warningRange=Math.min(260,Math.max(75,38+speed*.55));
   if(distance<=38||distance>warningRange)return clearWarning();
   const ix=horizontal?index:laneIndex,iy=horizontal?laneIndex:index;
   const axis=horizontal?'horizontal':'vertical';
