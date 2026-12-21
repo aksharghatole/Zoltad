@@ -21,12 +21,25 @@ function trafficSignal(ix,iy,time){
   const horizontalGreen=6+district,verticalGreen=12-district,amber=2;
   const cycle=horizontalGreen+verticalGreen+amber*2;
   const phase=positiveMod(time+positiveMod(ix*7+iy*11,cycle),cycle);
-  if(phase<horizontalGreen)return {horizontal:'green',vertical:'red'};
-  if(phase<horizontalGreen+amber)return {horizontal:'amber',vertical:'red'};
-  if(phase<horizontalGreen+amber+verticalGreen)return {horizontal:'red',vertical:'green'};
-  return {horizontal:'red',vertical:'amber'};
+  let horizontal,vertical,horizontalEnd,verticalEnd;
+  if(phase<horizontalGreen){
+    horizontal='green';vertical='red';
+    horizontalEnd=horizontalGreen;verticalEnd=horizontalGreen+amber;
+  }else if(phase<horizontalGreen+amber){
+    horizontal='amber';vertical='red';
+    horizontalEnd=horizontalGreen+amber;verticalEnd=horizontalGreen+amber;
+  }else if(phase<horizontalGreen+amber+verticalGreen){
+    horizontal='red';vertical='green';
+    horizontalEnd=cycle;verticalEnd=horizontalGreen+amber+verticalGreen;
+  }else{
+    horizontal='red';vertical='amber';
+    horizontalEnd=cycle;verticalEnd=cycle;
+  }
+  return {horizontal,vertical,
+    horizontalRemaining:Math.max(0,horizontalEnd-phase),
+    verticalRemaining:Math.max(0,verticalEnd-phase),cycle};
 }
-function drawSignalHead(g,x,y,state){
+function drawSignalHead(g,x,y,state,remaining){
   const colors={red:'#ff596d',amber:'#ffd06a',green:'#63edb2'};
   const dim={red:'#47222c',amber:'#403821',green:'#1c3d34'};
   g.fillStyle='#080d15';g.fillRect(x-6,y-10,12,25);
@@ -34,9 +47,11 @@ function drawSignalHead(g,x,y,state){
     g.fillStyle=name===state?colors[name]:dim[name];
     g.fillRect(x-3,y-8+index*7,6,5);
   }
-  // Shape cues keep the current phase readable without relying on color alone.
+  // Shape and a compact countdown keep phase and change timing readable without color.
   g.fillStyle='#071018';g.font='bold 5px monospace';g.textAlign='center';
   g.fillText(state==='red'?'X':state==='amber'?'!':'>',x,y+19);
+  g.fillStyle='#d8e6f2';g.font='bold 6px monospace';
+  g.fillText(String(Math.ceil(remaining)),x,y+27);
 }
 function trafficIn(x,y,halfW,halfH,time){
   const cars=[];
@@ -172,8 +187,8 @@ function drawCityLife(g,ox,oy){
       for(let n=-36;n<=36;n+=12){g.fillRect(x+n,y+44,6,12);g.fillRect(x+44,y+n,12,6);}
       g.globalAlpha=1;
       const signal=trafficSignal(ix,iy,game.elapsed);
-      drawSignalHead(g,x+39,y+39,signal.horizontal);
-      drawSignalHead(g,x-39,y-39,signal.vertical);
+      drawSignalHead(g,x+39,y+39,signal.horizontal,signal.horizontalRemaining);
+      drawSignalHead(g,x-39,y-39,signal.vertical,signal.verticalRemaining);
       // Steady street lamps and animated signs.
       g.fillStyle='#101821';g.fillRect(x+43,y-49,8,9);
       g.fillStyle=d.accent;g.fillRect(x+45,y-47,4,4);
