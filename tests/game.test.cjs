@@ -124,6 +124,14 @@ test('intersection signals cycle deterministically with readable amber transitio
  const districtPhases=b.run("(()=>[trafficSignal(0,0,0),trafficSignal(5,0,0),trafficSignal(10,0,0),trafficSignal(15,0,0)].map(s=>s.horizontal+':'+s.vertical).join(','))()");
  assert.notEqual(districtPhases.split(',')[0],districtPhases.split(',')[1]);
 });
+test('high-speed signal warnings begin farther ahead while ordinary-speed range stays bounded',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{const p=game.player;p.x=0;p.y=24;p.vx=600;p.vy=0;game.elapsed=0;const fast=updateSignalWarning(p),fastMessage=living.message;living.signalWarning=null;living.message='';living.notice=0;p.vx=100;const ordinary=updateSignalWarning(p);return {fast,fastMessage,ordinary};})()`);
+ assert.equal(result.fast,true);
+ assert.equal(result.fastMessage,'AMBER SIGNAL · SLOW DOWN');
+ assert.equal(result.ordinary,false);
+});
+
 test('signal countdowns match phase boundaries across negative and positive junctions',()=>{
  const b=boot();
  const result=b.run("(()=>{const samples=[];for(const [x,y] of [[0,0],[-5,2],[10,-10],[15,15]]){const a=trafficSignal(x,y,0),same=trafficSignal(x,y,22);if(a.cycle!==22||same.horizontal!==a.horizontal||same.vertical!==a.vertical)return false;for(const axis of ['horizontal','vertical'])if(!(a[axis+'Remaining']>0&&a[axis+'Remaining']<=22))return false;samples.push(a.horizontalRemaining+a.verticalRemaining);}return samples.every(Number.isFinite);})()");
