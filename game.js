@@ -250,6 +250,7 @@ function reset() {
   resetEffects();
   resetStreetObjects();
   resetLiving();
+  resetDistrictChallenge();
   document.getElementById('busted').classList.add('hidden');
   spawnCop();
 }
@@ -288,6 +289,7 @@ function update(dt) {
   updateLiving(p,dt,previousX,previousY);
   recordTrail(p,dt);
   recordBoost(p,dt);
+  updateDistrictChallenge(p,dt);
 
   // heat rises with speed, bleeds off slowly
   game.heat += (p.speed / p.maxSpeed) * 6.5 * dt - 1.4 * dt;
@@ -403,6 +405,7 @@ function render() {
   drawSmashFeedback(ctx);
   drawBoostOverlay(ctx,p);
   drawLivingNotice(ctx);
+  drawDistrictChallenge(ctx);
 
   /* ---------- HUD ---------- */
   const heatLevel=Math.round(clamp(game.heat*2,0,100));

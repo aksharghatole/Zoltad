@@ -11,7 +11,7 @@ function boot(low=false){
  const storage=new Map();
  const localStorage={getItem:key=>storage.has(key)?storage.get(key):null,setItem:(key,value)=>storage.set(key,String(value))};
  const box=vm.createContext({document:{hidden:false,getElementById:el,createElement:()=>el('scene'),querySelectorAll:()=>[...touchButtons.values()],addEventListener:(k,f)=>documentEvents[k]=f},addEventListener:(k,f)=>events[k]=f,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:()=>({matches:low}),localStorage});
- for(const file of ['visuals.js','city.js','living.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),box);
+ for(const file of ['visuals.js','city.js','living.js','challenge.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),box);
  return {run:s=>vm.runInContext(s,box),els,events,documentEvents,touchButtons,storage};
 }
 test('fixed step consistent at 30 and 120 Hz',()=>{
@@ -470,4 +470,48 @@ test('junction penalty uses entry edge even when steering changes velocity axis'
  const verticalRed=applyTrafficSignalPenalty(p,24,-60,0);
  return [green,red,verticalRed,game.heat];})()`);
  assert.deepEqual(Array.from(result),[false,true,true,4]);
+});
+
+
+test('district challenges are deterministic, distinct and reset between runs',()=>{
+ const b=boot();
+ const defs=b.run("DISTRICT_CHALLENGES.map(c=>c.id+':'+c.metric+':'+c.goal).join(',')");
+ assert.equal(defs,'neon-drift:drift:2,iron-boost:boost:2,market-speed:speed:3,glass-survival:survive:12');
+ assert.ok(b.run("(()=>{const a=challengeForDistrict('NEON CORE'),z=challengeForDistrict('NEON CORE');return a.id===z.id&&a!==z;})()"));
+ b.run("game.player.drifting=true;for(let n=0;n<240;n++)updateDistrictChallenge(game.player,STEP)");
+ assert.equal(b.run("districtChallenge.complete"),true);
+ assert.ok(b.run("districtChallenge.earned.has('NEON CORE')"));
+ b.run('reset()');
+ assert.equal(b.run('districtChallenge.progress'),0);
+ assert.equal(b.run('districtChallenge.complete'),false);
+ assert.equal(b.run('districtChallenge.earned.size'),0);
+});
+
+test('district challenge rewards once per district and re-entry cannot farm nitro',()=>{
+ const b=boot();
+ b.run("game.player.drifting=true;for(let n=0;n<240;n++)updateDistrictChallenge(game.player,STEP)");
+ const after=b.run('game.player.nitro');
+ b.run("game.player.x=5*CITY_TILE;game.player.drifting=false;updateDistrictChallenge(game.player,STEP)");
+ b.run("game.player.x=0;game.player.drifting=true;for(let n=0;n<300;n++)updateDistrictChallenge(game.player,STEP)");
+ assert.equal(b.run('game.player.nitro'),after);
+ assert.equal(b.run("districtChallenge.earned.has('NEON CORE')"),true);
+});
+
+test('district challenge progress uses existing driving actions and remains optional',()=>{
+ const b=boot();
+ b.run("game.player.x=5*CITY_TILE;game.player.boosting=true;for(let n=0;n<240;n++)updateDistrictChallenge(game.player,STEP)");
+ assert.equal(b.run('districtChallenge.complete'),true);
+ b.run("game.player.x=10*CITY_TILE;game.player.vx=300;game.player.vy=0;game.player.boosting=false;for(let n=0;n<360;n++)updateDistrictChallenge(game.player,STEP)");
+ assert.equal(b.run('districtChallenge.complete'),true);
+ assert.equal(b.run("game.state"),'playing');
+});
+
+test('glass heights survival challenge completes safely in reduced-effects mode',()=>{
+ const b=boot(true);
+ b.run("game.player.x=15*CITY_TILE;for(let n=0;n<1440;n++)updateDistrictChallenge(game.player,STEP);drawDistrictChallenge({save(){},restore(){},fillText(){},fillRect(){}})");
+ assert.equal(b.run("districtChallenge.district"),'GLASS HEIGHTS');
+ assert.equal(b.run("districtChallenge.complete"),true);
+ assert.equal(b.run("districtChallenge.progress"),12);
+ assert.equal(b.run("game.player.nitro"),85);
+ assert.equal(b.run("reduced"),true);
 });
