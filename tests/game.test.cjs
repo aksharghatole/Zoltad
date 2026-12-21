@@ -124,6 +124,13 @@ test('intersection signals cycle deterministically with readable amber transitio
  const districtPhases=b.run("(()=>[trafficSignal(0,0,0),trafficSignal(5,0,0),trafficSignal(10,0,0),trafficSignal(15,0,0)].map(s=>s.horizontal+':'+s.vertical).join(','))()");
  assert.notEqual(districtPhases.split(',')[0],districtPhases.split(',')[1]);
 });
+test('signal countdowns match phase boundaries across negative and positive junctions',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const samples=[];for(const [x,y] of [[0,0],[-5,2],[10,-10],[15,15]]){const a=trafficSignal(x,y,0),same=trafficSignal(x,y,22);if(a.cycle!==22||same.horizontal!==a.horizontal||same.vertical!==a.vertical)return false;for(const axis of ['horizontal','vertical'])if(!(a[axis+'Remaining']>0&&a[axis+'Remaining']<=22))return false;samples.push(a.horizontalRemaining+a.verticalRemaining);}return samples.every(Number.isFinite);})()");
+ assert.equal(result,true);
+ const boundaries=b.run("(()=>{const s=[6.99,7,8.99,9,20.99,21,21.99,22].map(t=>trafficSignal(0,0,t));return s.every(v=>v.horizontalRemaining>=0&&v.verticalRemaining>=0)&&s[0].horizontalRemaining<.02&&s[1].horizontal==='amber'&&s[2].horizontalRemaining<.02&&s[3].vertical==='green'&&s[6].vertical==='amber';})()");
+ assert.equal(boundaries,true);
+});
 test('traffic collisions separate player, reduce relative impact speed and add heat once',()=>{
  const b=boot();
  assert.ok(b.run("(()=>{const p=new Car(0,0),c={x:24,y:0,vx:0,vy:0,angle:0,radius:14};p.vx=280;trafficContact(p,c);const heat=game.heat;if(Math.hypot(p.x-c.x,p.y-c.y)<31||p.speed>=280||heat!==3)return false;p.x=0;p.vx=280;trafficContact(p,c);return game.heat===heat;})()"));
