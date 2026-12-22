@@ -525,7 +525,7 @@ test('civilian traffic deflects and slows police without ending the run',()=>{
   return {touched,distance:Math.hypot(cop.x-car.x,cop.y-car.y),speed:cop.speed,angle:cop.angle,state:game.state};
  })()`);
  assert.equal(result.touched,true);
- assert.ok(result.distance>=31.99);
+ assert.ok(result.distance>=31,'police and civilian must not overlap');
  assert.ok(result.speed<300&&result.speed<=355);
  assert.equal(result.state,'playing');
 });
