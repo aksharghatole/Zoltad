@@ -545,3 +545,29 @@ test('negative-coordinate red-light entry applies one heat penalty without repea
  assert.equal(result.heat,2);
  assert.match(result.message,/RED LIGHT/);
 });
+
+
+test('multiple civilian contacts in one frame stay nonfatal and respect city separation',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{
+  const p=game.player;
+  p.x=0;p.y=0;p.vx=300;p.vy=0;p.coastLimit=430;
+  const cars=[
+   {x:24,y:0,vx:0,vy:0,angle:0,radius:14},
+   {x:-24,y:0,vx:0,vy:0,angle:Math.PI,radius:14}
+  ];
+  const contacts=cars.map(car=>trafficContact(p,car));
+  collideCity(p,true);
+  const overlaps=nearbyBlocks(p.x,p.y,p.radius).some(block=>{
+   const x=Math.max(block.x,Math.min(p.x,block.x+block.w));
+   const y=Math.max(block.y,Math.min(p.y,block.y+block.h));
+   return Math.hypot(p.x-x,p.y-y)<p.radius;
+  });
+  return {contacts,speed:p.speed,state:game.state,hit:living.hit,overlaps};
+ })()`);
+ assert.deepEqual(Array.from(result.contacts),[true,true]);
+ assert.ok(result.speed<=430);
+ assert.equal(result.state,'playing');
+ assert.ok(result.hit>0);
+ assert.equal(result.overlaps,false);
+});
