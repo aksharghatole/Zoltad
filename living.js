@@ -96,6 +96,24 @@ function trafficContact(p,car){
   }
   return true;
 }
+function trafficContactCop(cop,car){
+  const dx=cop.x-car.x,dy=cop.y-car.y,d=Math.hypot(dx,dy),limit=cop.radius+car.radius;
+  if(d>=limit)return false;
+  const nx=d<1e-7?-Math.cos(cop.angle):dx/d;
+  const ny=d<1e-7?-Math.sin(cop.angle):dy/d;
+  cop.x+=nx*(limit-d+.02);cop.y+=ny*(limit-d+.02);
+  const vx=Math.cos(cop.angle)*cop.speed-car.vx;
+  const vy=Math.sin(cop.angle)*cop.speed-car.vy;
+  const closing=vx*nx+vy*ny;
+  if(closing<0){
+    const rebound=closing*1.25;
+    const nextX=(vx-rebound*nx)*.82+car.vx;
+    const nextY=(vy-rebound*ny)*.82+car.vy;
+    cop.speed=Math.min(cop.maxSpeed,Math.hypot(nextX,nextY));
+    if(cop.speed>1)cop.angle=Math.atan2(nextY,nextX);
+  }
+  return true;
+}
 function supplyAt(ix,iy){
   // Only open plazas, never spawn supplies under a solid roof or in the starting tile.
   if((ix===0&&iy===0)||blockAt(ix,iy)||positiveMod(ix*7+iy*13,3)!==0)return null;
