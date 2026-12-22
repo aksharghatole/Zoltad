@@ -515,3 +515,33 @@ test('glass heights survival challenge completes safely in reduced-effects mode'
  assert.equal(b.run("game.player.nitro"),85);
  assert.equal(b.run("reduced"),true);
 });
+
+
+test('district traffic signal phases remain deterministic across negative world coordinates',()=>{
+ const b=boot();
+ const result=b.run(`(()=>[[-20,0],[-15,0],[-10,0],[-5,0]].map(([x,y])=>{
+   const district=DISTRICTS.indexOf(districtAt(x,y)),horizontalGreen=6+district,verticalGreen=12-district,cycle=22;
+   const offset=((x*7+y*11)%cycle+cycle)%cycle;
+   const at=t=>{const s=trafficSignal(x,y,t-offset+cycle*3);return s.horizontal+'/'+s.vertical;};
+   return {district,phases:[at(0),at(horizontalGreen),at(horizontalGreen+2),at(horizontalGreen+2+verticalGreen),at(cycle)]};
+ }))()`);
+ assert.deepEqual(Array.from(result).map(item=>item.district),[0,1,2,3]);
+ const expected=['green/red','amber/red','red/green','red/amber','green/red'];
+ for(const item of result)assert.deepEqual(Array.from(item.phases),expected);
+});
+
+test('negative-coordinate red-light entry applies one heat penalty without repeating',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{const ix=-5,iy=0,x=ix*CITY_TILE,y=iy*CITY_TILE;
+   const redTime=Array.from({length:22},(_,t)=>t).find(t=>trafficSignal(ix,iy,t).horizontal==='red');
+   const p=game.player;p.x=x+10;p.y=y+24;p.vx=180;p.vy=0;game.heat=0;
+   const first=applyTrafficSignalPenalty(p,x-45,y+24,redTime);
+   const heat=game.heat,second=applyTrafficSignalPenalty(p,x-45,y+24,redTime);
+   return {redTime,first,second,heat,message:living.message};
+ })()`);
+ assert.ok(Number.isInteger(result.redTime));
+ assert.equal(result.first,true);
+ assert.equal(result.second,false);
+ assert.equal(result.heat,2);
+ assert.match(result.message,/RED LIGHT/);
+});
