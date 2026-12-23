@@ -5,28 +5,32 @@ const DISTRICT_CHALLENGES=[
  {district:'NIGHT MARKET',id:'market-speed',title:'NIGHT SPRINT',hint:'KEEP SPEED ABOVE 260',metric:'speed',goal:3},
  {district:'GLASS HEIGHTS',id:'glass-survival',title:'HIGH-RISE RUN',hint:'SURVIVE THE DISTRICT',metric:'survive',goal:12}
 ];
-const districtChallenge={district:null,progress:0,complete:false,earned:new Set()};
+const districtChallenge={district:null,progress:0,complete:false,earned:new Set(),progressByDistrict:new Map()};
 function challengeForDistrict(name){
  const found=DISTRICT_CHALLENGES.find(item=>item.district===name);
  return found?{...found}:null;
 }
 function resetDistrictChallenge(){
- districtChallenge.district=null;districtChallenge.progress=0;districtChallenge.complete=false;districtChallenge.earned.clear();
+ districtChallenge.district=null;districtChallenge.progress=0;districtChallenge.complete=false;districtChallenge.earned.clear();districtChallenge.progressByDistrict.clear();
 }
 function updateDistrictChallenge(player,dt){
  const district=districtOf(player.x,player.y).name;
- if(districtChallenge.district!==district){
-  districtChallenge.district=district;districtChallenge.progress=0;
-  districtChallenge.complete=districtChallenge.earned.has(district);
- }
  const challenge=challengeForDistrict(district);
+ if(districtChallenge.district!==district){
+  if(districtChallenge.district)
+   districtChallenge.progressByDistrict.set(districtChallenge.district,districtChallenge.progress);
+  districtChallenge.district=district;
+  districtChallenge.complete=districtChallenge.earned.has(district);
+  districtChallenge.progress=districtChallenge.complete?(challenge?.goal||0):(districtChallenge.progressByDistrict.get(district)||0);
+ }
  if(!challenge||districtChallenge.complete||game.state!=='playing')return;
  const active=challenge.metric==='drift'?player.drifting:
   challenge.metric==='boost'?player.boosting:
   challenge.metric==='speed'?player.speed>=260:true;
  if(active)districtChallenge.progress=Math.min(challenge.goal,districtChallenge.progress+dt);
+ districtChallenge.progressByDistrict.set(district,districtChallenge.progress);
  if(districtChallenge.progress+1e-9>=challenge.goal){
-  districtChallenge.progress=challenge.goal;districtChallenge.complete=true;
+  districtChallenge.progress=challenge.goal;districtChallenge.progressByDistrict.set(district,challenge.goal);districtChallenge.complete=true;
   if(!districtChallenge.earned.has(district)){
    districtChallenge.earned.add(district);player.nitro=Math.min(100,player.nitro+20);
    living.notice=1.8;living.message=challenge.title+' COMPLETE · NITRO +20';
