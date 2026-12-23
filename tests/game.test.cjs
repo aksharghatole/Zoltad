@@ -545,3 +545,26 @@ test('negative-coordinate red-light entry applies one heat penalty without repea
  assert.equal(result.heat,2);
  assert.match(result.message,/RED LIGHT/);
 });
+
+test('civilian traffic deflects and slows police without ending the run',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{
+  const cop=new Cop(0,0),car={x:24,y:0,vx:0,vy:0,angle:0,radius:14};
+  cop.angle=0;cop.speed=300;
+  const touched=trafficContactCop(cop,car);
+  return {touched,distance:Math.hypot(cop.x-car.x,cop.y-car.y),speed:cop.speed,angle:cop.angle,state:game.state};
+ })()`);
+ assert.equal(result.touched,true);
+ assert.ok(result.distance>=31,'police and civilian must not overlap');
+ assert.ok(result.speed<300&&result.speed<=355);
+ assert.equal(result.state,'playing');
+});
+test('police traffic contact leaves separated cars unchanged and preserves speed cap',()=>{
+ const b=boot();
+ assert.ok(b.run(`(()=>{
+  const cop=new Cop(0,0),car={x:80,y:0,vx:0,vy:0,angle:0,radius:14};
+  cop.speed=355;const before={x:car.x,y:car.y};
+  const touched=trafficContactCop(cop,car);
+  return !touched&&cop.speed===355&&car.x===before.x&&car.y===before.y;
+ })()`));
+});

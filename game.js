@@ -306,7 +306,12 @@ function update(dt) {
   }
 
   // cops
-  for (const c of game.cops) { c.update(dt,p); collideCity(c,false); collideStreetObjects(c,false); }
+  for (const c of game.cops) {
+    c.update(dt,p);collideCity(c,false);collideStreetObjects(c,false);
+    // Civilian traffic can disrupt a pursuit, but never causes an instant capture.
+    for(const car of trafficIn(c.x,c.y,45,45,game.elapsed))trafficContactCop(c,car);
+    collideCity(c,false);
+  }
 
   // cop-cop separation (stops them stacking into one blob)
   for (let i = 0; i < game.cops.length; i++) {
