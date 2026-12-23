@@ -600,3 +600,20 @@ test('vertical red-light entries apply one penalty in both directions at negativ
  assert.equal(result.green,false);
  assert.equal(result.greenHeat,0);
 });
+
+
+test('leaving and re-entering the same red junction counts a new crossing',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{
+  const p=game.player;p.x=250;p.y=24;p.vx=180;p.vy=0;game.heat=0;
+  const first=applyTrafficSignalPenalty(p,195,24,2),firstHeat=game.heat;
+  p.x=300;applyTrafficSignalPenalty(p,250,24,2);
+  p.x=250;
+  const reentry=applyTrafficSignalPenalty(p,195,24,2);
+  return {first,firstHeat,reentry,finalHeat:game.heat};
+ })()`);
+ assert.equal(result.first,true);
+ assert.equal(result.firstHeat,2);
+ assert.equal(result.reentry,true);
+ assert.equal(result.finalHeat,4);
+});
