@@ -489,15 +489,15 @@ test('district challenges are deterministic, distinct and reset between runs',()
 
 test('district challenge progress survives leaving and re-entering before completion',()=>{
  const b=boot();
- b.run("game.player.drifting=true;for(let n=0;n<120;n++)updateDistrictChallenge(game.player,STEP)");
- assert.ok(Math.abs(b.run("districtChallenge.progress")-1)<1e-9);
- b.run("game.player.x=5*CITY_TILE;game.player.drifting=false;updateDistrictChallenge(game.player,STEP)");
+ b.run("game.player.drifting=true;updateDistrictChallenge(game.player,1)");
+ assert.equal(b.run("districtChallenge.progress"),1);
+ b.run("game.player.x=5*CITY_TILE;game.player.drifting=false;updateDistrictChallenge(game.player,.1)");
  assert.equal(b.run("districtChallenge.progress"),0);
- b.run("game.player.x=0;game.player.drifting=true;for(let n=0;n<120;n++)updateDistrictChallenge(game.player,STEP)");
+ b.run("game.player.x=0;game.player.drifting=true;updateDistrictChallenge(game.player,1)");
  assert.equal(b.run("districtChallenge.progress"),2);
  assert.equal(b.run("districtChallenge.complete"),true);
  assert.ok(b.run("districtChallenge.earned.has('NEON CORE')"));
- b.run("game.player.x=5*CITY_TILE;updateDistrictChallenge(game.player,STEP);game.player.x=0;updateDistrictChallenge(game.player,STEP)");
+ b.run("game.player.x=5*CITY_TILE;updateDistrictChallenge(game.player,.1);game.player.x=0;updateDistrictChallenge(game.player,.1)");
  assert.equal(b.run("districtChallenge.progress"),2);
  assert.equal(b.run("districtChallenge.complete"),true);
 });
