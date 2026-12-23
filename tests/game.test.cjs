@@ -581,6 +581,9 @@ test('vertical red-light entries apply one penalty in both directions at negativ
   const northToSouth=applyTrafficSignalPenalty(p,x+24,y-45,redTime);
   const firstHeat=game.heat;
   const repeat=applyTrafficSignalPenalty(p,x+24,y-45,redTime);
+  // Leave the junction before reversing so the per-crossing guard can reset.
+  p.y=y+50;
+  applyTrafficSignalPenalty(p,x+24,y+50,redTime);
   p.y=y-10;p.vy=-180;
   const southToNorth=applyTrafficSignalPenalty(p,x+24,y+45,redTime);
   const reverseHeat=game.heat;
