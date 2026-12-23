@@ -568,3 +568,32 @@ test('police traffic contact leaves separated cars unchanged and preserves speed
   return !touched&&cop.speed===355&&car.x===before.x&&car.y===before.y;
  })()`));
 });
+
+
+test('vertical red-light entries apply one penalty in both directions at negative junctions',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{
+  const ix=-5,iy=0,x=ix*CITY_TILE,y=iy*CITY_TILE;
+  const redTime=Array.from({length:88},(_,n)=>n*.25).find(t=>trafficSignal(ix,iy,t).vertical==='red');
+  const greenTime=Array.from({length:88},(_,n)=>n*.25).find(t=>trafficSignal(ix,iy,t).vertical==='green');
+  const p=game.player;
+  p.x=x+24;p.y=y+10;p.vx=0;p.vy=180;game.heat=0;
+  const northToSouth=applyTrafficSignalPenalty(p,x+24,y-45,redTime);
+  const firstHeat=game.heat;
+  const repeat=applyTrafficSignalPenalty(p,x+24,y-45,redTime);
+  p.y=y-10;p.vy=-180;
+  const southToNorth=applyTrafficSignalPenalty(p,x+24,y+45,redTime);
+  const reverseHeat=game.heat;
+  p.y=y+10;p.vy=180;game.heat=0;
+  const green=applyTrafficSignalPenalty(p,x+24,y-45,greenTime);
+  return {redTime,greenTime,northToSouth,repeat,southToNorth,firstHeat,reverseHeat,green,greenHeat:game.heat};
+ })()`);
+ assert.ok(Number.isFinite(result.redTime)&&Number.isFinite(result.greenTime));
+ assert.equal(result.northToSouth,true);
+ assert.equal(result.repeat,false);
+ assert.equal(result.southToNorth,true);
+ assert.equal(result.firstHeat,2);
+ assert.equal(result.reverseHeat,4);
+ assert.equal(result.green,false);
+ assert.equal(result.greenHeat,0);
+});
