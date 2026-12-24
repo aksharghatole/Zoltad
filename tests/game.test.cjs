@@ -631,3 +631,22 @@ test('leaving and re-entering the same red junction counts a new crossing',()=>{
  assert.equal(result.reentry,true);
  assert.equal(result.finalHeat,4);
 });
+
+test('traffic spatial queries stay bounded and deterministic at world edges',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{
+  const first=trafficIn(-CITY_TILE*40,CITY_TILE*35,1e7,1e7,18.25);
+  const second=trafficIn(-CITY_TILE*40,CITY_TILE*35,1e7,1e7,18.25);
+  return {
+   count:first.length,
+   stable:first.length===second.length&&first.every((car,index)=>{
+    const other=second[index];
+    return car.id===other.id&&car.x===other.x&&car.y===other.y;
+   }),
+   bounded:first.every(car=>Math.abs(car.x+CITY_TILE*40)<=CITY_TILE*3+30&&Math.abs(car.y-CITY_TILE*35)<=CITY_TILE*3+30)
+  };
+ })()`);
+ assert.ok(result.count>0&&result.count<=200,'active traffic stays within a bounded entity budget');
+ assert.equal(result.stable,true);
+ assert.equal(result.bounded,true);
+});
