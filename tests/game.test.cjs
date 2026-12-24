@@ -631,3 +631,29 @@ test('leaving and re-entering the same red junction counts a new crossing',()=>{
  assert.equal(result.reentry,true);
  assert.equal(result.finalHeat,4);
 });
+
+test('amber signal crossings apply one reduced penalty at positive and negative junctions',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{
+  const cases=[[3,-2,'horizontal'],[-5,0,'vertical']];
+  return cases.map(([ix,iy,axis])=>{
+   const x=ix*CITY_TILE,y=iy*CITY_TILE;
+   const amberTime=Array.from({length:160},(_,n)=>n*.1).find(t=>trafficSignal(ix,iy,t)[axis]==='amber');
+   const p=game.player;p.x=x+24;p.y=y+24;p.vx=axis==='horizontal'?180:0;p.vy=axis==='vertical'?180:0;
+   p.signalJunction=null;game.heat=0;
+   const fromX=axis==='horizontal'?x-45:x+24,fromY=axis==='vertical'?y-45:y+24;
+   const first=applyTrafficSignalPenalty(p,fromX,fromY,amberTime);
+   const heat=game.heat,message=living.message;
+   const duplicate=applyTrafficSignalPenalty(p,fromX,fromY,amberTime);
+   return {amberTime,first,heat,message,duplicate,finalHeat:game.heat};
+  });
+ })()`);
+ for(const item of result){
+  assert.ok(Number.isFinite(item.amberTime));
+  assert.equal(item.first,true);
+  assert.equal(item.heat,1);
+  assert.equal(item.message,'AMBER LIGHT · +1 HEAT');
+  assert.equal(item.duplicate,false);
+  assert.equal(item.finalHeat,1);
+ }
+});
