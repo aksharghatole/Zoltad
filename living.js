@@ -54,6 +54,12 @@ function drawSignalHead(g,x,y,state,remaining){
   g.fillText(String(Math.ceil(remaining)),x,y+27);
 }
 function trafficIn(x,y,halfW,halfH,time){
+  // Keep every traffic query bounded, including callers near world or viewport edges.
+  // The live camera never needs more than this active radius; off-screen traffic is
+  // sampled analytically when it enters the region instead of accumulating entities.
+  const queryLimit=CITY_TILE*3;
+  halfW=Math.min(Math.max(0,halfW),queryLimit);
+  halfH=Math.min(Math.max(0,halfH),queryLimit);
   const cars=[];
   // A fixed spacing per lane keeps trajectories continuous across districts.
   for(const vertical of [false,true]){
