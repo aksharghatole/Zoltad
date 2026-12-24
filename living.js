@@ -132,10 +132,15 @@ function applyTrafficSignalPenalty(p,fromX,fromY,time){
   const tx=Math.abs(fromX-x)>38&&dx!==0?(x+Math.sign(fromX-x)*38-fromX)/dx:-Infinity;
   const ty=Math.abs(fromY-y)>38&&dy!==0?(y+Math.sign(fromY-y)*38-fromY)/dy:-Infinity;
   const axis=tx===ty?(Math.abs(dx)>=Math.abs(dy)?'horizontal':'vertical'):tx>ty?'horizontal':'vertical';
-  if(trafficSignal(ix,iy,time)[axis]!=='red')return false;
-  game.heat+=2;
-  living.notice=1.4;living.message='RED LIGHT · +2 HEAT';
-  burst(p.x,p.y,'#ff596d',reduced?3:8);
+  const phase=trafficSignal(ix,iy,time)[axis];
+  if(phase==='green')return false;
+  // Amber is a caution phase: crossing at speed still carries a smaller,
+  // consistent consequence instead of contradicting the approach warning.
+  const penalty=phase==='red'?2:1;
+  game.heat+=penalty;
+  living.notice=1.4;
+  living.message=phase==='red'?'RED LIGHT · +2 HEAT':'AMBER LIGHT · +1 HEAT';
+  burst(p.x,p.y,phase==='red'?'#ff596d':'#ffd06a',reduced?3:8);
   return true;
 }
 function updateSignalWarning(p){
