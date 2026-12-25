@@ -650,3 +650,34 @@ test('traffic spatial queries stay bounded and deterministic at world edges',()=
  assert.equal(result.stable,true);
  assert.equal(result.bounded,true);
 });
+
+
+test('district traffic signals preserve exclusive right of way across phase boundaries',()=>{
+ const b=boot();
+ const valid=b.run(`(()=> {
+  const points=[[-17,-12],[-12,8],[-7,-3],[-2,2],[3,-4],[8,11],[13,-9],[18,14]];
+  for(const [ix,iy] of points){
+   const cycle=22;
+   for(let step=0;step<=cycle*8;step++){
+    const time=step/8;
+    const signal=trafficSignal(ix,iy,time);
+    const repeated=trafficSignal(ix,iy,time+cycle);
+    const horizontalActive=signal.horizontal!=='red';
+    const verticalActive=signal.vertical!=='red';
+    if(horizontalActive===verticalActive)return false;
+    if(!['red','amber','green'].includes(signal.horizontal)||!['red','amber','green'].includes(signal.vertical))return false;
+    if(signal.horizontalRemaining<0||signal.verticalRemaining<0)return false;
+    if(signal.horizontal!==repeated.horizontal||signal.vertical!==repeated.vertical)return false;
+    if(Math.abs(signal.horizontalRemaining-repeated.horizontalRemaining)>1e-7)return false;
+    if(Math.abs(signal.verticalRemaining-repeated.verticalRemaining)>1e-7)return false;
+    const active=horizontalActive?'horizontal':'vertical';
+    const phase=signal[active];
+    const after=trafficSignal(ix,iy,time+signal[active+'Remaining']+1e-5)[active];
+    const next=phase==='green'?'amber':'red';
+    if(after!==next)return false;
+   }
+  }
+  return true;
+ })()`);
+ assert.equal(valid,true,'all districts and signed coordinates keep one axis stopped and transition deterministically');
+});
