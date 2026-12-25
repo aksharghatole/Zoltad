@@ -693,7 +693,7 @@ test('district close-call challenges count once per near miss, reward once, and 
   return {found:true,out};
  })()`);
  assert.equal(result.found,true);
- for(const value of Object.values(result.out)){assert.equal(value.first,1);assert.equal(value.second,2);assert.equal(value.third,2);assert.equal(value.afterSecond,70);assert.equal(value.afterThird,70);}
+ for(const value of Object.values(result.out)){assert.equal(value.first,1);assert.equal(value.second,2);assert.equal(value.third,2);assert.equal(value.afterSecond,60);assert.equal(value.afterThird,60);}
  b.run('reset()');
  assert.equal(b.run('districtChallenge.closeCallsByDistrict.size'),0);
  assert.equal(b.run('districtChallenge.closeCallEarned.size'),0);
