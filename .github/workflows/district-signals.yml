@@ -1,0 +1,23 @@
+name: District signal profile regressions
+
+on:
+  pull_request:
+    paths:
+      - 'living.js'
+      - 'tests/traffic-signals.test.cjs'
+      - '.github/workflows/district-signals.yml'
+  push:
+    paths:
+      - 'living.js'
+      - 'tests/traffic-signals.test.cjs'
+      - '.github/workflows/district-signals.yml'
+
+jobs:
+  district-signal-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/traffic-signals.test.cjs
