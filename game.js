@@ -342,7 +342,7 @@ function update(dt) {
       crashEffect(p);
       break;
     } else if(Math.hypot(dx,dy)<65 && p.speed>180 && effects.cooldown===0){
-      effects.cooldown=1.1; effects.near=.85; p.nitro=Math.min(100,p.nitro+12); burst(p.x,p.y,'#71e9ff',12);if(!reduced)cam.shake=4;
+      effects.cooldown=1.1; effects.near=.85; recordDistrictCloseCall(); p.nitro=Math.min(100,p.nitro+12); burst(p.x,p.y,'#71e9ff',12);if(!reduced)cam.shake=4;
     }
   }
 

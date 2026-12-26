@@ -681,3 +681,20 @@ test('district traffic signals preserve exclusive right of way across phase boun
  })()`);
  assert.equal(valid,true,'all districts and signed coordinates keep one axis stopped and transition deterministically');
 });
+
+
+test('district close-call challenges count once per near miss, reward once, and reset per run',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{const names=['NEON CORE','IRON YARDS','NIGHT MARKET','GLASS HEIGHTS'],found={};
+  for(let x=-20;x<=20;x++)for(let y=-20;y<=20;y++){const name=districtOf(x*CITY_TILE,y*CITY_TILE).name;if(names.includes(name)&&!found[name])found[name]=[x*CITY_TILE,y*CITY_TILE];}
+  if(names.some(name=>!found[name]))return {found:false};
+  const out={};
+  for(const name of names){const [x,y]=found[name];game.player.x=x;game.player.y=y;game.player.nitro=50;const first=recordDistrictCloseCall();const afterFirst=game.player.nitro;const second=recordDistrictCloseCall();const afterSecond=game.player.nitro;const third=recordDistrictCloseCall();out[name]={first,second,third,afterFirst,afterSecond,afterThird:game.player.nitro};}
+  return {found:true,out};
+ })()`);
+ assert.equal(result.found,true);
+ for(const value of Object.values(result.out)){assert.equal(value.first,1);assert.equal(value.second,2);assert.equal(value.third,2);assert.equal(value.afterSecond,60);assert.equal(value.afterThird,60);}
+ b.run('reset()');
+ assert.equal(b.run('districtChallenge.closeCallsByDistrict.size'),0);
+ assert.equal(b.run('districtChallenge.closeCallEarned.size'),0);
+});
