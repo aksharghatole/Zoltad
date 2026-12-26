@@ -698,3 +698,18 @@ test('district close-call challenges count once per near miss, reward once, and 
  assert.equal(b.run('districtChallenge.closeCallsByDistrict.size'),0);
  assert.equal(b.run('districtChallenge.closeCallEarned.size'),0);
 });
+
+test('district challenge rewards remain intact while reduced FX limits completion bursts',()=>{
+ const b=boot(true);
+ const startingNitro=b.run('game.player.nitro');
+ b.run("effects.sparks.length=0;game.player.drifting=true;for(let n=0;n<240;n++)updateDistrictChallenge(game.player,STEP)");
+ assert.equal(b.run('districtChallenge.complete'),true);
+ assert.ok(b.run("districtChallenge.earned.has('NEON CORE')"));
+ assert.equal(b.run('game.player.nitro'),Math.min(100,startingNitro+20));
+ assert.equal(b.run('effects.sparks.length'),3);
+
+ b.run("effects.sparks.length=0;game.player.nitro=40;recordDistrictCloseCall();recordDistrictCloseCall()");
+ assert.equal(b.run('districtChallenge.closeCallEarned.has("NEON CORE")'),true);
+ assert.equal(b.run('game.player.nitro'),50);
+ assert.equal(b.run('effects.sparks.length'),3);
+});
