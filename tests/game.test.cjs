@@ -698,3 +698,12 @@ test('district close-call challenges count once per near miss, reward once, and 
  assert.equal(b.run('districtChallenge.closeCallsByDistrict.size'),0);
  assert.equal(b.run('districtChallenge.closeCallEarned.size'),0);
 });
+
+
+test('signal heads show high-contrast phase glyphs and readable countdowns',()=>{
+ const b=boot();
+ const calls=b.run(`(()=>{const calls=[];const g={fillStyle:'',font:'',textAlign:'',fillRect(){},fillText(value,x,y){calls.push({value:String(value),font:this.font,color:this.fillStyle});}};for(const state of ['red','amber','green'])drawSignalHead(g,0,0,state,3);return calls;})()`);
+ const entries=Array.from(calls);
+ assert.deepEqual(entries.map(entry=>entry.value),['X','3','!','3','>','3']);
+ assert.ok(entries.every(entry=>entry.font==='bold 8px monospace'&&entry.color==='#f3f7ff'));
+});
