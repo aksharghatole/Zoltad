@@ -264,7 +264,7 @@ function spawnCop() {
   const x=p.x+Math.cos(a)*dist,y=p.y+Math.sin(a)*dist;
   const sx=Math.round(x/CITY_TILE)*CITY_TILE,sy=Math.round(y/CITY_TILE)*CITY_TILE;
   const offsets=[[0,0]];
-  for(let ring=1;ring<=4;ring++){
+  for(let ring=1;ring<=8;ring++){
     for(let dx=-ring;dx<=ring;dx++)offsets.push([dx,-ring],[dx,ring]);
     for(let dy=-ring+1;dy<ring;dy++)offsets.push([-ring,dy],[ring,dy]);
   }
