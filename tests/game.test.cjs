@@ -707,3 +707,14 @@ test('signal heads show high-contrast phase glyphs and readable countdowns',()=>
  assert.deepEqual(entries.map(entry=>entry.value),['X','3','!','3','>','3']);
  assert.ok(entries.every(entry=>entry.font==='bold 8px monospace'&&entry.color==='#f3f7ff'));
 });
+
+test('patrol spawns avoid civilian traffic, buildings, the player, and other patrols',()=>{
+ const b=boot();
+ b.run('game.elapsed=13.75');
+ assert.ok(b.run(`(()=>{for(let n=0;n<80;n++)spawnCop();return game.cops.length===80&&game.cops.every((cop,index)=>{
+   if(nearbyBlocks(cop.x,cop.y,cop.radius).length)return false;
+   if(Math.hypot(cop.x-game.player.x,cop.y-game.player.y)<Math.max(W,H)*.52)return false;
+   if(trafficIn(cop.x,cop.y,45,45,game.elapsed).some(car=>Math.hypot(cop.x-car.x,cop.y-car.y)<cop.radius+car.radius+5))return false;
+   return game.cops.slice(0,index).every(other=>Math.hypot(cop.x-other.x,cop.y-other.y)>=cop.radius+other.radius+10);
+ });})()`));
+});
