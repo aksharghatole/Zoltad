@@ -259,10 +259,39 @@ function spawnCop() {
   const p = game.player;
   const a = Math.random() * Math.PI * 2;
   const dist = Math.max(W, H) * 0.8;
-  // Spawn on a street centerline, never inside a roof.
+  // Start on a distant grid intersection, then search nearby plazas if traffic or
+  // a building occupies it. A patrol must never materialize inside a civilian car.
   const x=p.x+Math.cos(a)*dist,y=p.y+Math.sin(a)*dist;
   const sx=Math.round(x/CITY_TILE)*CITY_TILE,sy=Math.round(y/CITY_TILE)*CITY_TILE;
-  game.cops.push(new Cop(sx,sy));
+  const offsets=[[0,0]];
+  for(let ring=1;ring<=4;ring++){
+    for(let dx=-ring;dx<=ring;dx++)offsets.push([dx,-ring],[dx,ring]);
+    for(let dy=-ring+1;dy<ring;dy++)offsets.push([-ring,dy],[ring,dy]);
+  }
+  for(const [dx,dy] of offsets){
+    const cx=sx+dx*CITY_TILE,cy=sy+dy*CITY_TILE,cop=new Cop(cx,cy);
+    if(Math.hypot(cx-p.x,cy-p.y)<dist*.65)continue;
+    if(nearbyBlocks(cx,cy,cop.radius).length)continue;
+    const trafficClear=trafficIn(cx,cy,45,45,game.elapsed).every(car=>
+      Math.hypot(cx-car.x,cy-car.y)>=cop.radius+car.radius+6);
+    if(!trafficClear)continue;
+    const patrolClear=game.cops.every(other=>
+      Math.hypot(cx-other.x,cy-other.y)>=cop.radius+other.radius+12);
+    if(!patrolClear)continue;
+    game.cops.push(cop);
+    return;
+  }
+  // Keep patrol spawning available in exceptionally dense traffic; choose the
+  // least obstructed distant plaza rather than spawning on a roof or a car.
+  let fallback=null,best=-Infinity;
+  for(const [dx,dy] of offsets){
+    const cx=sx+dx*CITY_TILE,cy=sy+dy*CITY_TILE,cop=new Cop(cx,cy);
+    if(Math.hypot(cx-p.x,cy-p.y)<dist*.65||nearbyBlocks(cx,cy,cop.radius).length)continue;
+    const clearance=Math.min(...trafficIn(cx,cy,45,45,game.elapsed).map(car=>
+      Math.hypot(cx-car.x,cy-car.y)-cop.radius-car.radius),Infinity);
+    if(clearance>best){best=clearance;fallback=cop;}
+  }
+  if(fallback)game.cops.push(fallback);
 }
 
 /* =========================================================
