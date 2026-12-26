@@ -47,11 +47,10 @@ function drawSignalHead(g,x,y,state,remaining){
     g.fillStyle=name===state?colors[name]:dim[name];
     g.fillRect(x-3,y-8+index*7,6,5);
   }
-  // Shape and a compact countdown keep phase and change timing readable without color.
-  g.fillStyle='#071018';g.font='bold 5px monospace';g.textAlign='center';
-  g.fillText(state==='red'?'X':state==='amber'?'!':'>',x,y+19);
-  g.fillStyle='#d8e6f2';g.font='bold 6px monospace';
-  g.fillText(String(Math.ceil(remaining)),x,y+27);
+  // Larger, high-contrast glyphs make each phase legible without relying on color.
+  g.fillStyle='#f3f7ff';g.font='bold 8px monospace';g.textAlign='center';
+  g.fillText(state==='red'?'X':state==='amber'?'!':'>',x,y+25);
+  g.fillText(String(Math.ceil(remaining)),x,y+35);
 }
 function trafficIn(x,y,halfW,halfH,time){
   // Keep every traffic query bounded, including callers near world or viewport edges.
