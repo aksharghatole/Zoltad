@@ -707,3 +707,16 @@ test('signal heads show high-contrast phase glyphs and readable countdowns',()=>
  assert.deepEqual(entries.map(entry=>entry.value),['X','3','!','3','>','3']);
  assert.ok(entries.every(entry=>entry.font==='bold 8px monospace'&&entry.color==='#f3f7ff'));
 });
+
+test('civilian traffic queues at red and amber signals and clears on green at signed junctions',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const check=(ix,dir)=>{const stopLine=ix*CITY_TILE-dir*48;const phases=Array.from({length:88},(_,n)=>n*.25);const at=phase=>phases.find(time=>trafficSignal(ix,0,time).horizontal===phase);const red=at('red'),amber=at('amber'),green=at('green');const stop=(distance,time)=>trafficSignalStop(false,0,dir,stopLine-dir*distance,430,time);return {red,amber,green,redStop:stop(10,red),amberStop:stop(10,amber),greenStop:stop(10,green),queue:[stop(10,red),stop(440,red),stop(870,red)]};};return [check(1,1),check(-1,-1)];})()");
+ for(const item of result){
+  assert.ok(Number.isFinite(item.red)&&Number.isFinite(item.amber)&&Number.isFinite(item.green));
+  assert.equal(item.redStop,item.queue[0]);
+  assert.equal(item.amberStop,item.queue[0]);
+  assert.equal(item.greenStop,null);
+  assert.equal(Math.abs(item.queue[1]-item.queue[0]),430);
+  assert.equal(Math.abs(item.queue[2]-item.queue[1]),430);
+ }
+});
