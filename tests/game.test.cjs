@@ -714,3 +714,14 @@ test('patrol spawns avoid civilian traffic, buildings, the player, and other pat
  const clear=b.run('(()=>{const initial=game.cops.length;for(let n=0;n<12;n++)spawnCop();return game.cops.length>=initial&&game.cops.length<=initial+12&&game.cops.every((cop,index)=>{const buildingClear=nearbyBlocks(cop.x,cop.y,cop.radius).length===0;const playerClear=Math.hypot(cop.x-game.player.x,cop.y-game.player.y)>=Math.max(W,H)*.52;const trafficClear=!trafficIn(cop.x,cop.y,45,45,game.elapsed).some(car=>Math.hypot(cop.x-car.x,cop.y-car.y)<cop.radius+car.radius+5);const patrolClear=game.cops.slice(0,index).every(other=>Math.hypot(cop.x-other.x,cop.y-other.y)>=cop.radius+other.radius+10);return buildingClear&&playerClear&&trafficClear&&patrolClear;});})()');
  assert.equal(clear,true,'every spawned patrol must have safe separation from buildings, player, traffic and earlier patrols');
 });
+
+test('civilian traffic stops at red and amber signals and clears on green on both axes',()=>{
+ const b=boot();
+ const result=b.run("(()=>{const check=(vertical,junction,dir)=>{const ix=vertical?0:junction,iy=vertical?junction:0,axis=vertical?'vertical':'horizontal';const stopLine=junction*CITY_TILE-dir*48;const phases=Array.from({length:88},(_,n)=>n*.25);const at=phase=>phases.find(time=>trafficSignal(ix,iy,time)[axis]===phase);const red=at('red'),amber=at('amber'),green=at('green');const stop=time=>trafficSignalStop(vertical,0,dir,stopLine-dir*10,430,time);return {red,amber,green,redStop:stop(red),amberStop:stop(amber),greenStop:stop(green),expected:stopLine-dir*26};};return [check(false,1,1),check(false,-1,-1),check(true,1,1),check(true,-1,-1)];})()");
+ for(const item of result){
+  assert.ok(Number.isFinite(item.red)&&Number.isFinite(item.amber)&&Number.isFinite(item.green));
+  assert.equal(item.redStop,item.expected);
+  assert.equal(item.amberStop,item.expected);
+  assert.equal(item.greenStop,null);
+ }
+});
