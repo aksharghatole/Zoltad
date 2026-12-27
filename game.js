@@ -289,6 +289,10 @@ function spawnCop() {
     if(Math.hypot(cx-p.x,cy-p.y)<dist*.65||nearbyBlocks(cx,cy,cop.radius).length)continue;
     const clearance=Math.min(...trafficIn(cx,cy,45,45,game.elapsed).map(car=>
       Math.hypot(cx-car.x,cy-car.y)-cop.radius-car.radius),Infinity);
+    if(clearance<6)continue;
+    const patrolClear=game.cops.every(other=>
+      Math.hypot(cx-other.x,cy-other.y)>=cop.radius+other.radius+12);
+    if(!patrolClear)continue;
     if(clearance>best){best=clearance;fallback=cop;}
   }
   if(fallback)game.cops.push(fallback);
