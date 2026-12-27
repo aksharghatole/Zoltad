@@ -52,6 +52,20 @@ function drawSignalHead(g,x,y,state,remaining){
   g.fillText(state==='red'?'X':state==='amber'?'!':'>',x,y+25);
   g.fillText(String(Math.ceil(remaining)),x,y+35);
 }
+function trafficSignalStop(vertical,row,dir,pos,spacing,time){
+  // Vehicles already beyond the stop line clear the junction; approaching traffic
+  // joins a deterministic, evenly spaced queue until its axis turns green.
+  const junction=dir>0?Math.ceil(pos/CITY_TILE):Math.floor(pos/CITY_TILE);
+  const ix=vertical?row:junction,iy=vertical?junction:row;
+  if(trafficSignal(ix,iy,time)[vertical?'vertical':'horizontal']==='green')return null;
+  const stopLine=junction*CITY_TILE-dir*48;
+  const distance=dir*(stopLine-pos);
+  if(distance<=0)return null;
+  const stopGap=26;
+  const queueIndex=Math.floor(distance/spacing);
+  const targetDistance=stopGap+queueIndex*spacing;
+  return distance<targetDistance?stopLine-dir*targetDistance:null;
+}
 function trafficIn(x,y,halfW,halfH,time){
   // Keep every traffic query bounded, including callers near world or viewport edges.
   // The live camera never needs more than this active radius; off-screen traffic is
@@ -72,8 +86,10 @@ function trafficIn(x,y,halfW,halfH,time){
         const lane=row*CITY_TILE+dir*24;
         for(let n=Math.ceil((along-b-shift)/spacing);n<=Math.floor((along+b-shift)/spacing);n++){
           const pos=n*spacing+shift,kind=positiveMod(n+row*3,5);
-          cars.push({id:(vertical?'v':'h')+row+':'+dir+':'+n,x:vertical?lane:pos,y:vertical?pos:lane,
-            vx:vertical?0:dir*speed,vy:vertical?dir*speed:0,angle:vertical?dir*Math.PI/2:dir===1?0:Math.PI,
+          const stopped=trafficSignalStop(vertical,row,dir,pos,spacing,time);
+          const along=stopped===null?pos:stopped;
+          cars.push({id:(vertical?'v':'h')+row+':'+dir+':'+n,x:vertical?lane:along,y:vertical?along:lane,
+            vx:vertical?0:stopped===null?dir*speed:0,vy:vertical?stopped===null?dir*speed:0:0,angle:vertical?dir*Math.PI/2:dir===1?0:Math.PI,
             radius:kind===0?20:14,kind});
         }
       }
