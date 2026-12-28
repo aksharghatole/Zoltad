@@ -714,3 +714,6 @@ test('patrol spawns avoid civilian traffic, buildings, the player, and other pat
  const clear=b.run('(()=>{const initial=game.cops.length;for(let n=0;n<12;n++)spawnCop();return game.cops.length>=initial&&game.cops.length<=initial+12&&game.cops.every((cop,index)=>{const buildingClear=nearbyBlocks(cop.x,cop.y,cop.radius).length===0;const playerClear=Math.hypot(cop.x-game.player.x,cop.y-game.player.y)>=Math.max(W,H)*.52;const trafficClear=!trafficIn(cop.x,cop.y,45,45,game.elapsed).some(car=>Math.hypot(cop.x-car.x,cop.y-car.y)<cop.radius+car.radius+5);const patrolClear=game.cops.slice(0,index).every(other=>Math.hypot(cop.x-other.x,cop.y-other.y)>=cop.radius+other.radius+10);return buildingClear&&playerClear&&trafficClear&&patrolClear;});})()');
  assert.equal(clear,true,'every spawned patrol must have safe separation from buildings, player, traffic and earlier patrols');
 });
+
+// Keep the focused signal-safety suite in the repository's canonical test command.
+require('./traffic-signal-guard.test.cjs');

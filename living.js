@@ -17,6 +17,14 @@ const living={hit:0,notice:0,message:'',signalWarning:null,supplies:new Set()};
 function resetLiving(){living.hit=0;living.notice=0;living.message='';living.signalWarning=null;living.supplies.clear();}
 const positiveMod=(n,m)=>((n%m)+m)%m;
 function trafficSignal(ix,iy,time){
+  // Invalid world cells or elapsed times must fail closed. In particular, NaN can
+  // otherwise leak through positiveMod and produce a signal with an undefined phase.
+  const safeLimit=Number.MAX_SAFE_INTEGER/16;
+  if(!Number.isSafeInteger(ix)||!Number.isSafeInteger(iy)||
+     Math.abs(ix)>safeLimit||Math.abs(iy)>safeLimit||
+     !Number.isFinite(time)||Math.abs(time)>safeLimit){
+    return {horizontal:'red',vertical:'red',horizontalRemaining:0,verticalRemaining:0,cycle:22};
+  }
   const district=DISTRICTS.indexOf(districtAt(ix,iy));
   const horizontalGreen=6+district,verticalGreen=12-district,amber=2;
   const cycle=horizontalGreen+verticalGreen+amber*2;
