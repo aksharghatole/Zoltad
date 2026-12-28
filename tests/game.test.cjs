@@ -396,7 +396,8 @@ test('new signal approaches preserve active impact notices and resume afterward'
 
 
 test('civilian lane spacing prevents same-lane overlaps across districts and long elapsed times',()=>{
- const b=boot(); const result=b.run(`(()=>{
+ const b=boot();
+ const result=b.run(`(()=>{
   let pairs=0;
   for(const time of [0,21.999,22,3600,86400]){
    for(const center of [-12,-5,0,5,12]){
