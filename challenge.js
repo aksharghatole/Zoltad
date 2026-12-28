@@ -14,6 +14,9 @@ function resetDistrictChallenge(){
  districtChallenge.district=null;districtChallenge.progress=0;districtChallenge.complete=false;districtChallenge.earned.clear();districtChallenge.progressByDistrict.clear();districtChallenge.closeCallsByDistrict.clear();districtChallenge.closeCallEarned.clear();
 }
 function updateDistrictChallenge(player,dt){
+ // The fixed-step loop supplies finite positive deltas; reject invalid callers so
+ // one bad frame cannot poison progress or instantly award a district challenge.
+ if(!Number.isFinite(dt)||dt<=0)return;
  const district=districtOf(player.x,player.y).name;
  const challenge=challengeForDistrict(district);
  if(districtChallenge.district!==district){
