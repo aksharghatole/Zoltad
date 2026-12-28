@@ -53,6 +53,15 @@ function drawSignalHead(g,x,y,state,remaining){
   g.fillText(String(Math.ceil(remaining)),x,y+35);
 }
 function trafficIn(x,y,halfW,halfH,time){
+  // Reject values that could make the integer lane loops stop advancing (for example,
+  // Infinity coordinates or unsafe-integer lane indices). The simulation is analytical,
+  // so these invalid queries can safely return no visible traffic.
+  const safeIndex=Number.MAX_SAFE_INTEGER-2048;
+  const maxSafeTime=safeIndex*290/138;
+  if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(time)||
+     Number.isNaN(halfW)||Number.isNaN(halfH)||
+     Math.abs(x/CITY_TILE)>safeIndex||Math.abs(y/CITY_TILE)>safeIndex||
+     Math.abs(time)>maxSafeTime)return [];
   // Keep every traffic query bounded, including callers near world or viewport edges.
   // The live camera never needs more than this active radius; off-screen traffic is
   // sampled analytically when it enters the region instead of accumulating entities.
