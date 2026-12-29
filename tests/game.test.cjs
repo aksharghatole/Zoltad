@@ -714,3 +714,24 @@ test('patrol spawns avoid civilian traffic, buildings, the player, and other pat
  const clear=b.run('(()=>{const initial=game.cops.length;for(let n=0;n<12;n++)spawnCop();return game.cops.length>=initial&&game.cops.length<=initial+12&&game.cops.every((cop,index)=>{const buildingClear=nearbyBlocks(cop.x,cop.y,cop.radius).length===0;const playerClear=Math.hypot(cop.x-game.player.x,cop.y-game.player.y)>=Math.max(W,H)*.52;const trafficClear=!trafficIn(cop.x,cop.y,45,45,game.elapsed).some(car=>Math.hypot(cop.x-car.x,cop.y-car.y)<cop.radius+car.radius+5);const patrolClear=game.cops.slice(0,index).every(other=>Math.hypot(cop.x-other.x,cop.y-other.y)>=cop.radius+other.radius+10);return buildingClear&&playerClear&&trafficClear&&patrolClear;});})()');
  assert.equal(clear,true,'every spawned patrol must have safe separation from buildings, player, traffic and earlier patrols');
 });
+
+test('invalid player coordinates cannot switch or progress district challenges',()=>{
+ const b=boot();
+ b.run("game.player.drifting=true;updateDistrictChallenge(game.player,1)");
+ const before=b.run("JSON.stringify({district:districtChallenge.district,progress:districtChallenge.progress,complete:districtChallenge.complete,earned:districtChallenge.earned.size})");
+ for(const coordinate of ["NaN","Infinity","-Infinity"]){
+  b.run(`game.player.x=${coordinate};updateDistrictChallenge(game.player,1);recordDistrictCloseCall();`);
+  assert.equal(b.run("JSON.stringify({district:districtChallenge.district,progress:districtChallenge.progress,complete:districtChallenge.complete,earned:districtChallenge.earned.size})"),before);
+  assert.equal(b.run("districtChallenge.closeCallsByDistrict.size"),0);
+ }
+ b.run("game.player.x=0;updateDistrictChallenge(game.player,1)");
+ assert.equal(b.run("districtChallenge.progress"),2);
+});
+
+test('invalid player coordinates cannot earn district close-call rewards',()=>{
+ const b=boot();
+ b.run("game.player.nitro=40;game.player.x=NaN");
+ assert.equal(b.run("recordDistrictCloseCall()"),false);
+ assert.equal(b.run("game.player.nitro"),40);
+ assert.equal(b.run("districtChallenge.closeCallsByDistrict.size"),0);
+});

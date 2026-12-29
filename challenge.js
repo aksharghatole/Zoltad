@@ -14,6 +14,8 @@ function resetDistrictChallenge(){
  districtChallenge.district=null;districtChallenge.progress=0;districtChallenge.complete=false;districtChallenge.earned.clear();districtChallenge.progressByDistrict.clear();districtChallenge.closeCallsByDistrict.clear();districtChallenge.closeCallEarned.clear();
 }
 function updateDistrictChallenge(player,dt){
+ // Invalid world positions must not switch districts, advance objectives, or award nitro.
+ if(!player||!Number.isFinite(player.x)||!Number.isFinite(player.y))return;
  const district=districtOf(player.x,player.y).name;
  const challenge=challengeForDistrict(district);
  if(districtChallenge.district!==district){
@@ -39,7 +41,10 @@ function updateDistrictChallenge(player,dt){
  }
 }
 function recordDistrictCloseCall(){
- const district=districtOf(game.player.x,game.player.y).name;
+ const player=game.player;
+ // Ignore malformed positions rather than attributing a close call to an arbitrary district.
+ if(!player||!Number.isFinite(player.x)||!Number.isFinite(player.y))return false;
+ const district=districtOf(player.x,player.y).name;
  const challenge=challengeForDistrict(district);
  if(!challenge||game.state!=='playing')return false;
  const count=Math.min(challenge.closeCallGoal,(districtChallenge.closeCallsByDistrict.get(district)||0)+1);
