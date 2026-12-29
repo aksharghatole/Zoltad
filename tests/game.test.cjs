@@ -754,3 +754,17 @@ test('invalid vertical and paired coordinates cannot advance or reward district 
  b.run("game.player.x=0;game.player.y=0;updateDistrictChallenge(game.player,1)");
  assert.equal(b.run("districtChallenge.progress"),2);
 });
+
+
+test('restart clears transient signal warnings and rearms the next approach',()=>{
+ const b=boot();
+ const first=b.run(`(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;const warned=updateSignalWarning(p);return {warned,id:living.signalWarning,message:living.message};})()`);
+ assert.equal(first.warned,true);
+ assert.ok(first.id);
+ assert.match(first.message,/RED SIGNAL AHEAD|AMBER SIGNAL/);
+ b.run("living.supplies.add('5:5');living.hit=.4;reset()");
+ const resetState=b.run("({elapsed:game.elapsed,warning:living.signalWarning,message:living.message,notice:living.notice,hit:living.hit,supplies:living.supplies.size})");
+ assert.deepEqual(resetState,{elapsed:0,warning:null,message:'',notice:0,hit:0,supplies:0});
+ const rearmed=b.run(`(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;return updateSignalWarning(p);})()`);
+ assert.equal(rearmed,true,'a fresh run can warn at the same approach after restart');
+});
