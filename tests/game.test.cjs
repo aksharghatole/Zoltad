@@ -718,10 +718,10 @@ test('patrol spawns avoid civilian traffic, buildings, the player, and other pat
 test('invalid player coordinates cannot switch or progress district challenges',()=>{
  const b=boot();
  b.run("game.player.drifting=true;updateDistrictChallenge(game.player,1)");
- const before=b.run("({district:districtChallenge.district,progress:districtChallenge.progress,complete:districtChallenge.complete,earned:districtChallenge.earned.size})");
+ const before=b.run("JSON.stringify({district:districtChallenge.district,progress:districtChallenge.progress,complete:districtChallenge.complete,earned:districtChallenge.earned.size})");
  for(const coordinate of ["NaN","Infinity","-Infinity"]){
   b.run(`game.player.x=${coordinate};updateDistrictChallenge(game.player,1);recordDistrictCloseCall();`);
-  assert.deepEqual(b.run("({district:districtChallenge.district,progress:districtChallenge.progress,complete:districtChallenge.complete,earned:districtChallenge.earned.size})"),before);
+  assert.equal(b.run("JSON.stringify({district:districtChallenge.district,progress:districtChallenge.progress,complete:districtChallenge.complete,earned:districtChallenge.earned.size})"),before);
   assert.equal(b.run("districtChallenge.closeCallsByDistrict.size"),0);
  }
  b.run("game.player.x=0;updateDistrictChallenge(game.player,1)");
