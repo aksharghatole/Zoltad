@@ -735,3 +735,22 @@ test('invalid player coordinates cannot earn district close-call rewards',()=>{
  assert.equal(b.run("game.player.nitro"),40);
  assert.equal(b.run("districtChallenge.closeCallsByDistrict.size"),0);
 });
+
+
+test('invalid vertical and paired coordinates cannot advance or reward district challenges',()=>{
+ const b=boot();
+ b.run("game.player.drifting=true;game.player.nitro=40;updateDistrictChallenge(game.player,1)");
+ const snapshot=()=>b.run("JSON.stringify({district:districtChallenge.district,progress:districtChallenge.progress,complete:districtChallenge.complete,earned:districtChallenge.earned.size,closeCalls:districtChallenge.closeCallsByDistrict.size,nitro:game.player.nitro})");
+ const before=snapshot();
+ for(const coordinates of [
+  "game.player.y=NaN",
+  "game.player.y=Infinity",
+  "game.player.y=-Infinity",
+  "game.player.x=Infinity;game.player.y=NaN"
+ ]){
+  b.run(coordinates+";updateDistrictChallenge(game.player,1);recordDistrictCloseCall()");
+  assert.equal(snapshot(),before,coordinates+" must leave challenge and reward state unchanged");
+ }
+ b.run("game.player.x=0;game.player.y=0;updateDistrictChallenge(game.player,1)");
+ assert.equal(b.run("districtChallenge.progress"),2);
+});
