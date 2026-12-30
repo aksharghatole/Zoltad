@@ -780,3 +780,13 @@ test('leaving a signal approach clears its warning so re-entry can warn again',(
  assert.equal(b.run(approach),true);
  assert.ok(b.run('living.signalWarning'));
 });
+
+test('signal approach warnings do not replace an active impact notice',()=>{
+ const b=boot();
+ b.run("living.notice=1;living.message='TRAFFIC IMPACT'");
+ const warned=b.run(`(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;return updateSignalWarning(p);})()`);
+ assert.equal(warned,true);
+ assert.ok(b.run('living.signalWarning'));
+ assert.equal(b.run('living.message'),'TRAFFIC IMPACT');
+ assert.equal(b.run('living.notice'),1);
+});
