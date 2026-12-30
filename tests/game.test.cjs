@@ -764,7 +764,19 @@ test('restart clears transient signal warnings and rearms the next approach',()=
  assert.match(first.message,/RED SIGNAL AHEAD|AMBER SIGNAL/);
  b.run("living.supplies.add('5:5');living.hit=.4;reset()");
  const resetState=b.run("({elapsed:game.elapsed,warning:living.signalWarning,message:living.message,notice:living.notice,hit:living.hit,supplies:living.supplies.size})");
- assert.deepEqual(resetState,{elapsed:0,warning:null,message:'',notice:0,hit:0,supplies:0});
+ assert.equal(JSON.stringify(resetState),JSON.stringify({elapsed:0,warning:null,message:'',notice:0,hit:0,supplies:0}));
  const rearmed=b.run(`(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;return updateSignalWarning(p);})()`);
  assert.equal(rearmed,true,'a fresh run can warn at the same approach after restart');
+});
+
+test('leaving a signal approach clears its warning so re-entry can warn again',()=>{
+ const b=boot();
+ const approach=`(()=>{const p=game.player;p.x=175;p.y=24;p.vx=100;p.vy=0;game.elapsed=2;return updateSignalWarning(p);})()`;
+ assert.equal(b.run(approach),true);
+ assert.ok(b.run('living.signalWarning'));
+ assert.equal(b.run('game.player.vx=0;updateSignalWarning(game.player)'),false);
+ assert.equal(b.run('living.signalWarning'),null);
+ b.run('game.player.vx=100');
+ assert.equal(b.run(approach),true);
+ assert.ok(b.run('living.signalWarning'));
 });
