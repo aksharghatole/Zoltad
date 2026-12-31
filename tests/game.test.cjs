@@ -754,3 +754,40 @@ test('invalid vertical and paired coordinates cannot advance or reward district 
  b.run("game.player.x=0;game.player.y=0;updateDistrictChallenge(game.player,1)");
  assert.equal(b.run("districtChallenge.progress"),2);
 });
+
+test('district challenge progress is consistent across frame-delta partitions',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{
+  const cases=[
+   ['NEON CORE',0,0,'drift'],
+   ['IRON YARDS',5,0,'boost'],
+   ['NIGHT MARKET',10,0,'speed'],
+   ['GLASS HEIGHTS',15,0,'survive']
+  ];
+  const partitions=[[120,1/120],[60,1/60],[10,.1]];
+  const snapshots={};
+  for(const [name,x,y,metric] of cases){
+   snapshots[name]=[];
+   for(const [steps,delta] of partitions){
+    resetDistrictChallenge();
+    game.state='playing';
+    const player=game.player;
+    player.x=x*CITY_TILE;player.y=y*CITY_TILE;
+    player.drifting=metric==='drift';
+    player.boosting=metric==='boost';
+    player.vx=metric==='speed'?300:0;
+    for(let n=0;n<steps;n++)updateDistrictChallenge(player,delta);
+    snapshots[name].push({progress:districtChallenge.progress,complete:districtChallenge.complete});
+   }
+  }
+  return snapshots;
+ })()`);
+ for(const [district,samples] of Object.entries(result)){
+  assert.equal(samples.length,3,district);
+  for(const sample of samples){
+   assert.ok(Math.abs(sample.progress-1)<1e-9,district+' should accumulate exactly one active second');
+   assert.equal(sample.complete,false,district+' must not complete before its goal');
+  }
+  assert.ok(samples.every(sample=>Math.abs(sample.progress-samples[0].progress)<1e-9),district+' progress must not depend on frame partitioning');
+ }
+});
