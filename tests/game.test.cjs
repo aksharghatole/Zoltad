@@ -791,3 +791,30 @@ test('district challenge progress is consistent across frame-delta partitions',(
   assert.ok(samples.every(sample=>Math.abs(sample.progress-samples[0].progress)<1e-9),district+' progress must not depend on frame partitioning');
  }
 });
+
+test('traffic sampling remains bounded and deterministic across long synthetic runs',()=>{
+ const b=boot();
+ const result=b.run(`(()=>{
+  const regions=[[0,0],[-40,35],[120,-95],[-200,-180]];
+  const times=[0,22,1000,1000000,1000000000];
+  const samples=[];
+  for(const [ix,iy] of regions){
+   for(const time of times){
+    const x=ix*CITY_TILE,y=iy*CITY_TILE;
+    const first=trafficIn(x,y,1e9,1e9,time);
+    const second=trafficIn(x,y,1e9,1e9,time);
+    if(first.length===0||first.length>200)return false;
+    if(first.length!==second.length)return false;
+    for(let index=0;index<first.length;index++){
+     const car=first[index],repeat=second[index];
+     if(car.id!==repeat.id||car.x!==repeat.x||car.y!==repeat.y)return false;
+     if(![car.x,car.y,car.vx,car.vy].every(Number.isFinite))return false;
+     if(Math.abs(car.x-x)>CITY_TILE*3+30||Math.abs(car.y-y)>CITY_TILE*3+30)return false;
+    }
+    samples.push(first.length);
+   }
+  }
+  return samples.length===regions.length*times.length&&Math.max(...samples)<=200;
+ })()`);
+ assert.equal(result,true,'long-running traffic samples stay finite, reproducible and within the active-region budget');
+});
