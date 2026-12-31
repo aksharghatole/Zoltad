@@ -775,7 +775,7 @@ test('district challenge progress is consistent across frame-delta partitions',(
     player.x=x*CITY_TILE;player.y=y*CITY_TILE;
     player.drifting=metric==='drift';
     player.boosting=metric==='boost';
-    player.speed=metric==='speed'?300:0;
+    player.vx=metric==='speed'?300:0;
     for(let n=0;n<steps;n++)updateDistrictChallenge(player,delta);
     snapshots[name].push({progress:districtChallenge.progress,complete:districtChallenge.complete});
    }
