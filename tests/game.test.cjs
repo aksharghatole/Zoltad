@@ -791,3 +791,23 @@ test('district challenge progress is consistent across frame-delta partitions',(
   assert.ok(samples.every(sample=>Math.abs(sample.progress-samples[0].progress)<1e-9),district+' progress must not depend on frame partitioning');
  }
 });
+
+
+test('red signal countdown reaches the next green phase across every district',()=>{
+ const b=boot();
+ const samples=b.run(`(()=>{
+  const out=[];
+  for(let ix=-8;ix<=8;ix++)for(let iy=-8;iy<=8;iy++){
+   const district=DISTRICTS.indexOf(districtAt(ix,iy));
+   const horizontalGreen=6+district,verticalGreen=12-district,amber=2,cycle=horizontalGreen+verticalGreen+amber*2;
+   const offset=positiveMod(ix*7+iy*11,cycle);
+   for(let phase=0;phase<cycle;phase+=.5){
+    const signal=trafficSignal(ix,iy,phase-offset);
+    if(signal.vertical==='red')out.push({ix,iy,phase,actual:signal.verticalRemaining,expected:Math.max(0,horizontalGreen+amber+verticalGreen-phase)});
+   }
+  }
+  return out;
+ })()`);
+ assert.ok(samples.length>0);
+ for(const sample of samples)assert.ok(Math.abs(sample.actual-sample.expected)<1e-9,JSON.stringify(sample));
+});
