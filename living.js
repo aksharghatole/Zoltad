@@ -24,7 +24,7 @@ function trafficSignal(ix,iy,time){
   let horizontal,vertical,horizontalEnd,verticalEnd;
   if(phase<horizontalGreen){
     horizontal='green';vertical='red';
-    horizontalEnd=horizontalGreen;verticalEnd=horizontalGreen+amber;
+    horizontalEnd=horizontalGreen;verticalEnd=horizontalGreen+amber+verticalGreen;
   }else if(phase<horizontalGreen+amber){
     horizontal='amber';vertical='red';
     horizontalEnd=horizontalGreen+amber;verticalEnd=horizontalGreen+amber;
