@@ -812,3 +812,24 @@ test('red signal countdown reaches the next green phase across every district',(
  assert.ok(samples.length>0);
  for(const sample of samples)assert.ok(Math.abs(sample.actual-sample.expected)<1e-9,JSON.stringify(sample));
 });
+
+
+test('district challenge progress is restored when revisiting a district and cleared on restart',()=>{
+ const b=boot();
+ const positions=b.run(`(()=>{const names=['NEON CORE','IRON YARDS'],found={};for(let x=-30;x<=30;x++)for(let y=-30;y<=30;y++){const name=districtOf(x*CITY_TILE,y*CITY_TILE).name;if(names.includes(name)&&!found[name])found[name]=[x*CITY_TILE,y*CITY_TILE];}return found;})()`);
+ assert.ok(positions['NEON CORE'],'neon district fixture must exist');
+ assert.ok(positions['IRON YARDS'],'iron district fixture must exist');
+ b.run(`game.player.x=${positions['NEON CORE'][0]};game.player.y=${positions['NEON CORE'][1]};game.player.drifting=true;updateDistrictChallenge(game.player,.5)`);
+ assert.equal(b.run("districtChallenge.progress"),.5);
+ b.run(`game.player.x=${positions['IRON YARDS'][0]};game.player.y=${positions['IRON YARDS'][1]};game.player.drifting=false;game.player.boosting=true;updateDistrictChallenge(game.player,.75)`);
+ assert.equal(b.run("districtChallenge.progress"),.75);
+ assert.equal(b.run("districtChallenge.progressByDistrict.get('NEON CORE')"),.5);
+ b.run(`game.player.x=${positions['NEON CORE'][0]};game.player.y=${positions['NEON CORE'][1]};game.player.drifting=true;updateDistrictChallenge(game.player,.25)`);
+ assert.equal(b.run("districtChallenge.progress"),.75,'returning to a district must resume its saved progress');
+ assert.equal(b.run("districtChallenge.progressByDistrict.get('IRON YARDS')"),.75);
+ b.run('reset()');
+ assert.equal(b.run('districtChallenge.progress'),0);
+ assert.equal(b.run('districtChallenge.progressByDistrict.size'),0);
+ assert.equal(b.run('districtChallenge.earned.size'),0);
+ assert.equal(b.run('districtChallenge.closeCallsByDistrict.size'),0);
+});
