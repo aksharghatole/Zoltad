@@ -710,7 +710,8 @@ test('signal heads show high-contrast phase glyphs and readable countdowns',()=>
 
 test('patrol spawns avoid civilian traffic, buildings, the player, and other patrols',()=>{
  const b=boot();
- b.run('game.elapsed=13.75');
+ // Remove the boot-time patrol: it was spawned at t=0 and is not a new spawn at this sampled time.
+ b.run('game.cops=[];game.elapsed=13.75');
  const clear=b.run('(()=>{const initial=game.cops.length;for(let n=0;n<12;n++)spawnCop();return game.cops.length>=initial&&game.cops.length<=initial+12&&game.cops.every((cop,index)=>{const buildingClear=nearbyBlocks(cop.x,cop.y,cop.radius).length===0;const playerClear=Math.hypot(cop.x-game.player.x,cop.y-game.player.y)>=Math.max(W,H)*.52;const trafficClear=!trafficIn(cop.x,cop.y,45,45,game.elapsed).some(car=>Math.hypot(cop.x-car.x,cop.y-car.y)<cop.radius+car.radius+5);const patrolClear=game.cops.slice(0,index).every(other=>Math.hypot(cop.x-other.x,cop.y-other.y)>=cop.radius+other.radius+10);return buildingClear&&playerClear&&trafficClear&&patrolClear;});})()');
  assert.equal(clear,true,'every spawned patrol must have safe separation from buildings, player, traffic and earlier patrols');
 });
@@ -790,4 +791,24 @@ test('district challenge progress is consistent across frame-delta partitions',(
   }
   assert.ok(samples.every(sample=>Math.abs(sample.progress-samples[0].progress)<1e-9),district+' progress must not depend on frame partitioning');
  }
+});
+
+
+test('red signal countdown reaches the next green phase across every district',()=>{
+ const b=boot();
+ const samples=b.run(`(()=>{
+  const out=[];
+  for(let ix=-8;ix<=8;ix++)for(let iy=-8;iy<=8;iy++){
+   const district=DISTRICTS.indexOf(districtAt(ix,iy));
+   const horizontalGreen=6+district,verticalGreen=12-district,amber=2,cycle=horizontalGreen+verticalGreen+amber*2;
+   const offset=positiveMod(ix*7+iy*11,cycle);
+   for(let phase=0;phase<cycle;phase+=.5){
+    const signal=trafficSignal(ix,iy,phase-offset);
+    if(signal.vertical==='red')out.push({ix,iy,phase,actual:signal.verticalRemaining,expected:Math.max(0,horizontalGreen+amber-phase)});
+   }
+  }
+  return out;
+ })()`);
+ assert.ok(samples.length>0);
+ for(const sample of samples)assert.ok(Math.abs(sample.actual-sample.expected)<1e-9,JSON.stringify(sample));
 });
