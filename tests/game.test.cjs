@@ -803,7 +803,7 @@ test('red signal countdown reaches the next green phase across every district',(
    const offset=positiveMod(ix*7+iy*11,cycle);
    for(let phase=0;phase<cycle;phase+=.5){
     const signal=trafficSignal(ix,iy,phase-offset);
-    if(signal.vertical==='red')out.push({ix,iy,phase,actual:signal.verticalRemaining,expected:Math.max(0,horizontalGreen+amber+verticalGreen-phase)});
+    if(signal.vertical==='red')out.push({ix,iy,phase,actual:signal.verticalRemaining,expected:Math.max(0,horizontalGreen+amber-phase)});
    }
   }
   return out;
