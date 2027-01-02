@@ -710,7 +710,8 @@ test('signal heads show high-contrast phase glyphs and readable countdowns',()=>
 
 test('patrol spawns avoid civilian traffic, buildings, the player, and other patrols',()=>{
  const b=boot();
- b.run('game.elapsed=13.75');
+ // Remove the boot-time patrol: it was spawned at t=0 and is not a new spawn at this sampled time.
+ b.run('game.cops=[];game.elapsed=13.75');
  const clear=b.run('(()=>{const initial=game.cops.length;for(let n=0;n<12;n++)spawnCop();return game.cops.length>=initial&&game.cops.length<=initial+12&&game.cops.every((cop,index)=>{const buildingClear=nearbyBlocks(cop.x,cop.y,cop.radius).length===0;const playerClear=Math.hypot(cop.x-game.player.x,cop.y-game.player.y)>=Math.max(W,H)*.52;const trafficClear=!trafficIn(cop.x,cop.y,45,45,game.elapsed).some(car=>Math.hypot(cop.x-car.x,cop.y-car.y)<cop.radius+car.radius+5);const patrolClear=game.cops.slice(0,index).every(other=>Math.hypot(cop.x-other.x,cop.y-other.y)>=cop.radius+other.radius+10);return buildingClear&&playerClear&&trafficClear&&patrolClear;});})()');
  assert.equal(clear,true,'every spawned patrol must have safe separation from buildings, player, traffic and earlier patrols');
 });
